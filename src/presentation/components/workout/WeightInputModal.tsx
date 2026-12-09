@@ -4,57 +4,32 @@
  * WeightInputModal — Modal/bottom-sheet para entrada manual de peso.
  *
  * Se muestra cuando isWeightModalOpen es true en el store.
- * Itera sobre pendingWeightUpdates y pide el nuevo peso para cada ejercicio.
+ * Itera sobre pendingWeightUpdates y pide el nuevo peso para cada ejercicio:
+ * uno solo si todas las series tenían el mismo peso, uno por serie si el
+ * plan variaba por serie (pirámide).
  *
- * REGLA: El input empieza VACÍO — nunca sugiere un peso automáticamente.
+ * REGLA: Los inputs empiezan VACÍOS — nunca se sugiere un peso automáticamente.
  */
 
-import { useState, useCallback } from "react";
 import { useWorkoutStore } from "@/presentation/stores/useWorkoutStore";
+import { weightPrompt } from "@/core/session";
 import { TrendUp } from "@phosphor-icons/react";
+import WeightPromptField from "./WeightPromptField";
 
 export default function WeightInputModal() {
     const session = useWorkoutStore((s) => s.session);
+    const evaluation = useWorkoutStore((s) => s.evaluation);
     const pendingWeightUpdates = useWorkoutStore((s) => s.pendingWeightUpdates);
     const isWeightModalOpen = useWorkoutStore((s) => s.isWeightModalOpen);
     const confirmNewWeight = useWorkoutStore((s) => s.confirmNewWeight);
 
-    const [weightInputs, setWeightInputs] = useState<Record<string, string>>({});
-
-    const handleChange = useCallback((exerciseId: string, value: string) => {
-        setWeightInputs((prev) => ({ ...prev, [exerciseId]: value }));
-    }, []);
-
-    const handleConfirm = useCallback(
-        (exerciseId: string) => {
-            const raw = weightInputs[exerciseId];
-            const parsed = parseFloat(raw);
-
-            if (isNaN(parsed) || parsed <= 0) return;
-
-            confirmNewWeight(exerciseId, parsed);
-
-            // Limpiar el input del ejercicio confirmado
-            setWeightInputs((prev) => {
-                const next = { ...prev };
-                delete next[exerciseId];
-                return next;
-            });
-        },
-        [weightInputs, confirmNewWeight]
-    );
-
     if (!isWeightModalOpen || pendingWeightUpdates.length === 0) return null;
 
-    // Resolver nombre de cada ejercicio pendiente
-    const pendingExercises = pendingWeightUpdates.map((id) => {
-        const found = session?.exercises.find(
-            (e) => e.key === id
-        );
-        return {
-            id,
-            name: found?.name ?? "Ejercicio",
-        };
+    const pending = pendingWeightUpdates.flatMap((key) => {
+        const suggestion = evaluation?.suggestions[key];
+        if (!suggestion) return [];
+        const name = session?.exercises.find((e) => e.key === key)?.name ?? "Ejercicio";
+        return [{ key, name, ...weightPrompt(suggestion) }];
     });
 
     return (
@@ -67,7 +42,7 @@ export default function WeightInputModal() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="weight-modal-title"
-                className="relative mx-4 mb-4 w-full max-w-md overflow-hidden rounded-2xl border border-surface-border bg-surface-raised sm:mb-0"
+                className="relative mx-4 mb-4 flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface-raised sm:mb-0"
             >
                 {/* Header */}
                 <div className="px-4 pb-3 pt-4">
@@ -82,40 +57,16 @@ export default function WeightInputModal() {
                 </div>
 
                 {/* Ejercicios pendientes */}
-                <div className="flex flex-col gap-4 px-4 pb-4">
-                    {pendingExercises.map(({ id, name }) => (
-                        <div key={id} className="flex flex-col gap-2">
-                            <label
-                                htmlFor={`weight-${id}`}
-                                className="body-5 text-text-secondary"
-                            >
-                                {name}
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <input
-                                    id={`weight-${id}`}
-                                    type="number"
-                                    inputMode="decimal"
-                                    placeholder=""
-                                    value={weightInputs[id] ?? ""}
-                                    onChange={(e) => handleChange(id, e.target.value)}
-                                    className="field no-spin min-w-0 flex-1"
-                                    aria-label={`Nuevo peso para ${name} en kilogramos`}
-                                />
-                                <span className="body-5 text-text-muted">
-                                    kg
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => handleConfirm(id)}
-                                    disabled={!weightInputs[id]}
-                                    className="btn-primary button-sm"
-                                    aria-label={`Confirmar peso para ${name}`}
-                                >
-                                    Confirmar
-                                </button>
-                            </div>
-                        </div>
+                <div className="flex flex-col gap-5 overflow-y-auto px-4 pb-4">
+                    {pending.map(({ key, name, perSet, setNumbers }) => (
+                        <WeightPromptField
+                            key={key}
+                            exerciseKey={key}
+                            name={name}
+                            perSet={perSet}
+                            setNumbers={setNumbers}
+                            onConfirm={(weights) => confirmNewWeight(key, weights)}
+                        />
                     ))}
                 </div>
             </div>

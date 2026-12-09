@@ -109,6 +109,13 @@ export default function HistoryContent({ history }: { history: ExerciseHistoryRe
                                 <p className="caption-5 font-mono text-text-muted">
                                     {bestSetText(session, isBodyweight)}
                                 </p>
+                                {session.failureSets > 0 && (
+                                    <p className="caption-5 text-warning-text">
+                                        {session.failureSets === 1
+                                            ? "1 serie al fallo"
+                                            : `${session.failureSets} series al fallo`}
+                                    </p>
+                                )}
                             </div>
                             {session.status && <ExerciseStatusBadge status={exerciseStatusLabel(session.status)} />}
                         </li>

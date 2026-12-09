@@ -6,9 +6,13 @@
  * Presentational. Shows the planned values (or the logged ones once done).
  * The big check button logs the set exactly as planned in one tap (or undoes
  * it when already logged); tapping the values opens the inline editor.
+ * Below the values it shows what the same set was last session, and marks
+ * sets taken to failure and sets that beat last session.
  */
 
-import { Check } from "@phosphor-icons/react";
+import { ArrowUp, Check, Lightning } from "@phosphor-icons/react";
+import type { ISetResult } from "@/core/domain";
+import { beatsPreviousSet } from "@/core/progress";
 import { formatSetTarget, formatSetValue } from "@/core/session";
 
 interface SetRowProps {
@@ -16,7 +20,9 @@ interface SetRowProps {
     targetReps: number;
     targetWeight: number;
     isBodyweight: boolean;
-    logged: { reps: number; weight: number } | null;
+    logged: { reps: number; weight: number; toFailure?: boolean } | null;
+    /** The same set in the last session of this exercise, if any. */
+    previous?: ISetResult;
     onToggle: () => void;
     onEdit: () => void;
 }
@@ -27,6 +33,7 @@ export default function SetRow({
     targetWeight,
     isBodyweight,
     logged,
+    previous,
     onToggle,
     onEdit,
 }: SetRowProps) {
@@ -36,6 +43,13 @@ export default function SetRow({
     const plannedText = formatSetTarget(targetReps, targetWeight, isBodyweight);
     const loggedText = logged ? formatSetValue(logged.reps, logged.weight, isBodyweight) : null;
     const differs = logged !== null && targetText !== null && loggedText !== targetText;
+    const previousText = previous
+        ? `${formatSetValue(previous.actualReps, previous.actualWeight, isBodyweight)}${previous.toFailure ? " · fallo" : ""}`
+        : null;
+    const improved =
+        logged !== null &&
+        previous !== undefined &&
+        beatsPreviousSet(logged, { reps: previous.actualReps, weight: previous.actualWeight });
 
     return (
         <div
@@ -62,6 +76,23 @@ export default function SetRow({
                 </span>
                 {differs && targetText && (
                     <span className="caption-5 text-text-muted">Objetivo {targetText}</span>
+                )}
+                {(logged?.toFailure || improved) && (
+                    <span className="mt-0.5 flex flex-wrap gap-1">
+                        {logged?.toFailure && (
+                            <span className="caption-4 flex items-center gap-0.5 rounded-full bg-warning-soft px-1.5 text-warning-text">
+                                <Lightning size={12} weight="fill" /> Fallo
+                            </span>
+                        )}
+                        {improved && (
+                            <span className="caption-4 flex items-center gap-0.5 rounded-full border border-accent-border px-1.5 text-accent-text">
+                                <ArrowUp size={12} weight="bold" /> Superaste la anterior
+                            </span>
+                        )}
+                    </span>
+                )}
+                {previousText && (
+                    <span className="caption-5 text-text-muted">Anterior: {previousText}</span>
                 )}
                 {!logged && !hasTarget && (
                     <span className="caption-5 text-text-muted">

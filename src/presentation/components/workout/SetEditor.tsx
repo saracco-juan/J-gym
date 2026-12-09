@@ -3,8 +3,9 @@
 /**
  * SetEditor — inline editor for the actual reps and weight of one set.
  *
- * Presentational: owns only the text of the two fields. For bodyweight
- * exercises the weight field is the optional added load ("lastre").
+ * Presentational: owns only the text of the two fields and the failure mark.
+ * For bodyweight exercises the weight field is the optional added load
+ * ("lastre").
  */
 
 import { useState, type FormEvent } from "react";
@@ -15,7 +16,8 @@ interface SetEditorProps {
     isBodyweight: boolean;
     initialReps: string;
     initialWeight: string;
-    onSave: (reps: number, weight: number) => void;
+    initialToFailure: boolean;
+    onSave: (reps: number, weight: number, toFailure: boolean) => void;
     onCancel: () => void;
 }
 
@@ -26,11 +28,13 @@ export default function SetEditor({
     isBodyweight,
     initialReps,
     initialWeight,
+    initialToFailure,
     onSave,
     onCancel,
 }: SetEditorProps) {
     const [reps, setReps] = useState(initialReps);
     const [weight, setWeight] = useState(initialWeight);
+    const [toFailure, setToFailure] = useState(initialToFailure);
     const [hasError, setHasError] = useState(false);
 
     const weightLabel = weightFieldLabel(isBodyweight);
@@ -43,7 +47,7 @@ export default function SetEditor({
             setHasError(true);
             return;
         }
-        onSave(parsed.reps, parsed.weight);
+        onSave(parsed.reps, parsed.weight, toFailure);
     };
 
     return (
@@ -83,6 +87,20 @@ export default function SetEditor({
                     />
                 </label>
             </div>
+
+            <label className="interactive flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-1 text-text-secondary hover:bg-surface-strong">
+                <input
+                    type="checkbox"
+                    checked={toFailure}
+                    onChange={(e) => setToFailure(e.target.checked)}
+                    className="size-5 shrink-0 accent-accent"
+                    aria-label={`Serie ${setNumber} al fallo`}
+                />
+                <span className="flex flex-col">
+                    <span className="body-5 text-text-primary">Llegué al fallo</span>
+                    <span className="caption-5 text-text-muted">No podía hacer otra repetición</span>
+                </span>
+            </label>
 
             {hasError && (
                 <p role="alert" className="caption-5 text-danger-text">
