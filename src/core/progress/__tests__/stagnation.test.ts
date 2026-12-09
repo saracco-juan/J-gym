@@ -190,6 +190,7 @@ describe("isStagnantHistory", () => {
         bestReps: 5,
         volume: 300,
         failureSets: 0,
+        sets: [],
         status,
     });
 

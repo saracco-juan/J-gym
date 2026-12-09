@@ -39,13 +39,18 @@ function contiguousResults(exercise: SessionExercise): ISetResult[] {
     return results;
 }
 
+/**
+ * Planned targets for the next session's base. A set logged heavier than its
+ * target keeps that heavier weight: the user typed it, so it becomes the new
+ * target. Lighter or unlogged sets keep their target (never lowered here).
+ */
 function plannedTargets(exercise: SessionExercise): ISetPlan[] {
     return exercise.sets
         .filter((s) => s.planned)
         .map((s) => ({
             setNumber: s.setNumber,
             targetReps: s.targetReps,
-            targetWeight: s.targetWeight,
+            targetWeight: Math.max(s.targetWeight, s.logged?.weight ?? 0),
         }));
 }
 
@@ -70,6 +75,7 @@ function maintainScheme(plannedSets: ISetPlan[]): IOverloadSuggestion {
  * Only planned exercises that ended completed or failed feed the strategy.
  * Replacement and added exercises never do: their performance stays in their
  * own history and cannot change a planned exercise's progression.
+ * Sets logged heavier than planned carry that weight into the next targets.
  */
 export function evaluateSession(
     state: SessionState,

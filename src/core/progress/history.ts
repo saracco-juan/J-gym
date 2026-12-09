@@ -28,6 +28,8 @@ export interface ExerciseSession {
     volume: number;
     /** Sets marked as taken to muscular failure. */
     failureSets: number;
+    /** Every logged set of the session, in log order. */
+    sets: ISetResult[];
     /** Null for legacy entries that carry no status. */
     status: ExerciseLogStatus | null;
 }
@@ -92,6 +94,7 @@ function summarize(log: IWorkoutLog, entries: IWorkoutExercise[]): ExerciseSessi
         bestReps,
         volume: sets.reduce((sum, s) => sum + s.actualReps * s.actualWeight, 0),
         failureSets: sets.filter((s) => s.toFailure).length,
+        sets: sets.map((s) => ({ ...s })),
         status: entries.reduce<ExerciseLogStatus | null>((acc, e) => mergeStatus(acc, e.status), null),
     };
 }

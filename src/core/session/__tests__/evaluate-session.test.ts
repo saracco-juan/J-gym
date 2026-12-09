@@ -295,3 +295,48 @@ describe("evaluateSession weight below target", () => {
         expect(spy.calls).toHaveLength(1);
     });
 });
+
+describe("evaluateSession raises targets to heavier real weights", () => {
+    const strategy = new StandardHypertrophyStrategy();
+    const start = createSession([plan("bench", "Press banca", "bench-press", 12, 60)]);
+    const log = (setNumber: number, reps: number, weight: number): SessionAction => ({
+        type: "logSet",
+        exerciseKey: "bench",
+        setNumber,
+        reps,
+        weight,
+    });
+    const weightsOf = (state: SessionState) =>
+        evaluateSession(state, strategy).suggestions.bench.nextSets.map((s) => s.targetWeight);
+
+    it("keeps a heavier set's weight as its next target on progress", () => {
+        const state = run(start, log(1, 12, 60), log(2, 12, 62.5), log(3, 12, 65));
+        const suggestion = evaluateSession(state, strategy).suggestions.bench;
+        expect(suggestion.type).toBe("progress");
+        // The added fourth set repeats the last set's weight.
+        expect(weightsOf(state)).toEqual([60, 62.5, 65, 65]);
+    });
+
+    it("keeps heavier weights when the scheme is maintained", () => {
+        const state = run(start, log(1, 10, 65), log(2, 10, 65), log(3, 9, 65));
+        const suggestion = evaluateSession(state, strategy).suggestions.bench;
+        expect(suggestion.type).toBe("maintain");
+        expect(suggestion.nextSets).toEqual([
+            { setNumber: 1, targetReps: 12, targetWeight: 65 },
+            { setNumber: 2, targetReps: 12, targetWeight: 65 },
+            { setNumber: 3, targetReps: 12, targetWeight: 65 },
+        ]);
+    });
+
+    it("never lowers a target: lighter and unlogged sets keep theirs", () => {
+        const state = run(start, log(1, 12, 55), log(2, 12, 70));
+        expect(weightsOf(state)).toEqual([60, 70, 60]);
+    });
+
+    it("fills the weight of a routine created without one", () => {
+        const seed = createSession([plan("bench", "Press banca", "bench-press", 12, 0)]);
+        const state = run(seed, log(1, 12, 40), log(2, 12, 40), log(3, 10, 40));
+        expect(weightsOf(state)).toEqual([40, 40, 40]);
+    });
+});
+
