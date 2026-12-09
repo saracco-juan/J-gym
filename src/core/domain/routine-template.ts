@@ -22,5 +22,7 @@ export interface IRoutineTemplate {
     id: string;
     userId: string;
     dayName: string;
+    /** Saved routine (1 to 3) this day belongs to. Absent means 1. */
+    slot?: number;
     exercises: IRoutineExercise[];
 }

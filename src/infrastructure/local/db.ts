@@ -7,6 +7,7 @@
  * (e.g. during SSR), so importing this module on the server is harmless.
  */
 
+import type { RoutineSettingsWithUser } from "@/core/mappers";
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type { CustomExercise } from "@/core/catalog";
 import type { IProfile, IRoutineTemplate, IWorkoutLog } from "@/core/domain";
@@ -74,6 +75,7 @@ export class JgymDatabase extends Dexie {
     outbox!: EntityTable<OutboxEntry, "id">;
     profiles!: EntityTable<IProfile, "userId">;
     dayOverrides!: Table<DayOverrideRecord, [string, string]>;
+    routineSettings!: EntityTable<RoutineSettingsWithUser, "userId">;
 
     constructor(name = "jgym") {
         super(name);
@@ -92,6 +94,11 @@ export class JgymDatabase extends Dexie {
         // v3: swapped days (synced through the outbox since migration 0007; same key).
         this.version(3).stores({
             dayOverrides: "[userId+date], userId",
+        });
+        // v4: saved routines (migration 0008): which slot is active and the slot
+        // names, one row per user. Routines gain an optional `slot` (absent = 1).
+        this.version(4).stores({
+            routineSettings: "userId",
         });
     }
 }

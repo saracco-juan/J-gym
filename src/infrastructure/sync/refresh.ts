@@ -27,7 +27,10 @@ import {
     logFromRow,
     profileFromRow,
     routineFromRow,
+    routineSettingsFromRow,
 } from "@/core/mappers";
+import type { IRoutineTemplate } from "@/core/domain";
+import { slotOf } from "@/core/routine";
 import type { LocalRepositories } from "@/infrastructure/local/localRepositories";
 import { SyncTransportError, type SyncTransport } from "./transport";
 
@@ -67,14 +70,16 @@ export async function runRefresh(
     nowMs: number
 ): Promise<boolean> {
     let cursor = (await repos.meta.get<string>(logsCursorKey(userId))) ?? null;
-    const [routineRows, customRows, logIds, changedRows, overrideRows, profileRow] = await Promise.all([
-        transport.fetchRoutines(userId),
-        transport.fetchCustomExercises(userId),
-        transport.fetchLogIds(userId),
-        transport.fetchLogsUpdatedSince(userId, cursor),
-        bestEffort(transport.fetchDayOverrides(userId), [] as unknown[]),
-        bestEffort(transport.fetchProfile(userId), null as unknown | null),
-    ]);
+    const [routineRows, customRows, logIds, changedRows, overrideRows, profileRow, settingsRow] =
+        await Promise.all([
+            transport.fetchRoutines(userId),
+            transport.fetchCustomExercises(userId),
+            transport.fetchLogIds(userId),
+            transport.fetchLogsUpdatedSince(userId, cursor),
+            bestEffort(transport.fetchDayOverrides(userId), [] as unknown[]),
+            bestEffort(transport.fetchProfile(userId), null as unknown | null),
+            bestEffort(transport.fetchRoutineSettings(userId), null as unknown | null),
+        ]);
 
     // A server workout the device lacks that the cursor would skip (local
     // data cleared, an older pull window): fetch every workout again.
@@ -91,15 +96,15 @@ export async function runRefresh(
     const pendingOf = (entity: OutboxEntity) =>
         new Set(pending.filter((e) => e.entity === entity).map((e) => e.entityId));
 
-    // A routine waiting to be sent keeps its weekday: the server row of that
-    // day is not pulled next to it (the push reconciles their ids).
+    // A routine waiting to be sent keeps its weekday in its saved routine: the
+    // server row of that slot and day is not pulled next to it (the push
+    // reconciles their ids).
     const pendingRoutines = pendingOf("routine");
     const localRoutines = await repos.routines.listByUser(userId);
-    const pendingDays = new Set(
-        localRoutines.filter((r) => pendingRoutines.has(r.id)).map((r) => r.dayName)
-    );
+    const slotDay = (r: IRoutineTemplate) => `${slotOf(r)}:${r.dayName}`;
+    const pendingDays = new Set(localRoutines.filter((r) => pendingRoutines.has(r.id)).map(slotDay));
     const routines = planReplace(
-        routineRows.map(routineFromRow).filter((r) => !pendingDays.has(r.dayName)),
+        routineRows.map(routineFromRow).filter((r) => !pendingDays.has(slotDay(r))),
         localRoutines.map((r) => r.id),
         pendingRoutines,
         (r) => r.id
@@ -128,6 +133,10 @@ export async function runRefresh(
     const prefix = `${userId}:`;
 
     const profile = profileRow && !pendingOf("profile").has(userId) ? profileFromRow(profileRow) : null;
+    const routineSettings =
+        settingsRow && !pendingOf("routineSettings").has(userId)
+            ? { ...routineSettingsFromRow(settingsRow), userId }
+            : null;
 
     const changed = await repos.sync.applyRefresh({
         userId,
@@ -139,6 +148,7 @@ export async function runRefresh(
             removeDates: overrides.remove.map((key) => key.slice(prefix.length)),
         },
         profile,
+        routineSettings,
     });
 
     const nextCursor = advanceCursor(cursor, logRows.map(updatedAt));

@@ -48,6 +48,9 @@ class FakeTransport implements SyncTransport {
     async fetchProfile(): Promise<unknown | null> {
         return this.serverProfile;
     }
+    async fetchRoutineSettings(): Promise<unknown | null> {
+        return null;
+    }
 }
 
 let transport: FakeTransport;

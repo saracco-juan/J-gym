@@ -429,8 +429,11 @@ export function planRoutineSave(input: {
     userId: string;
     original: readonly IRoutineTemplate[];
     draft: readonly DraftDay[];
+    /** Saved routine being edited; its days keep this slot. Absent: slot 1 (no field). */
+    slot?: number;
 }): RoutineSavePlan {
     const { userId, original, draft } = input;
+    const slot = input.slot !== undefined ? { slot: input.slot } : {};
     const storedById = new Map(original.map((t) => [t.id, t]));
     const storedByDay = new Map(original.map((t) => [t.dayName, t]));
     const initialById = new Map(draftFromTemplates(original).map((d) => [d.id, d]));
@@ -450,6 +453,7 @@ export function planRoutineSave(input: {
             id,
             userId,
             dayName: day.dayName,
+            ...slot,
             exercises: day.exercises.map((ex) =>
                 toRoutineExercise(ex, stored?.exercises.find((s) => s.exercise.id === ex.id))
             ),

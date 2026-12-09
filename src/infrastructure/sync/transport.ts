@@ -34,4 +34,6 @@ export interface SyncTransport {
     fetchDayOverrides(userId: string): Promise<unknown[]>;
     /** Raw `profiles` row of the user, or null when there is none. */
     fetchProfile(userId: string): Promise<unknown | null>;
+    /** Raw `routine_settings` row of the user (saved routines), or null. */
+    fetchRoutineSettings(userId: string): Promise<unknown | null>;
 }

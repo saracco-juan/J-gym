@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { startOfWeek } from "date-fns";
 import WeekCalendar from "./WeekCalendar";
 import RoutineSummary from "./RoutineSummary";
+import ActiveDeckLink from "./ActiveDeckLink";
 import DashboardSkeleton, { ExerciseListSkeleton } from "./DashboardSkeleton";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
 import { hasRoutines, isDayLocked, loadDayData, loadStagnantExercises } from "@/infrastructure/local/queries";
@@ -228,12 +229,15 @@ export default function DashboardClient() {
             </div>
 
             <div className="px-4">
-                <h2 className="heading-6 flex items-center gap-2 text-text-primary">
-                    {isToday ? "Hoy" : isPast ? "Registro" : "Plan"}
-                    {dayData?.type === "template" && dayData.swapped && (
-                        <span className="caption-4 rounded-full border border-surface-border px-2 py-0.5 text-text-muted">Intercambiado</span>
-                    )}
-                </h2>
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="heading-6 flex items-center gap-2 text-text-primary">
+                        {isToday ? "Hoy" : isPast ? "Registro" : "Plan"}
+                        {dayData?.type === "template" && dayData.swapped && (
+                            <span className="caption-4 rounded-full border border-surface-border px-2 py-0.5 text-text-muted">Intercambiado</span>
+                        )}
+                    </h2>
+                    {!isPast && <ActiveDeckLink />}
+                </div>
                 <p className="caption-5 text-text-muted">
                     {new Date(selectedDate + "T00:00:00").toLocaleDateString("es-AR", {
                         weekday: "long",

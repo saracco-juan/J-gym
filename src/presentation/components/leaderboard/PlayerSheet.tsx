@@ -4,6 +4,7 @@
  * PlayerSheet: the card of one person, in a bottom sheet. Level with progress
  * to the next one, streaks, best lifts, status and achievements. It only
  * describes what happened: no weight is ever suggested. Presentational.
+ * Other players' cards link to their active routine, to copy it.
  */
 
 import { getCatalogExercise } from "@/core/catalog";
@@ -43,9 +44,12 @@ function liftText(lift: BestLift | null): string {
 export default function PlayerSheet({
     entry,
     onClose,
+    onViewRoutine,
 }: {
     entry: LeaderboardEntry;
     onClose: () => void;
+    /** Opens this player's active routine; absent on the own card. */
+    onViewRoutine?: () => void;
 }) {
     const { profile, stats } = entry;
     const progress = levelProgress(stats.xp);
@@ -66,6 +70,12 @@ export default function PlayerSheet({
                         </p>
                     </div>
                 </div>
+
+                {onViewRoutine && (
+                    <button type="button" onClick={onViewRoutine} className="btn-secondary button-md">
+                        Ver su rutina
+                    </button>
+                )}
 
                 <Section title="Nivel">
                     <div

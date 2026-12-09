@@ -17,6 +17,7 @@ class FakeTransport implements SyncTransport {
     logs: Record<string, unknown>[] = [];
     overrides: unknown[] | Error = [];
     profile: unknown | null = null;
+    settings: unknown | null = null;
     sinceCalls: (string | null)[] = [];
 
     async execute(): Promise<void> {}
@@ -41,6 +42,9 @@ class FakeTransport implements SyncTransport {
     }
     async fetchProfile(): Promise<unknown | null> {
         return this.profile;
+    }
+    async fetchRoutineSettings(): Promise<unknown | null> {
+        return this.settings;
     }
 }
 
@@ -151,5 +155,31 @@ describe("runRefresh", () => {
         await repos.profiles.save({ ...profile, displayName: "Juani" });
         await run();
         expect((await repos.profiles.get("u1"))?.displayName).toBe("Juani");
+    });
+
+    it("pulls the saved routines settings and keeps every slot's days", async () => {
+        transport.routines = [
+            routineToRow(routine),
+            routineToRow({ ...routine, id: "r2", slot: 2 }),
+        ];
+        transport.settings = { user_id: "u1", active_slot: 2, deck_names: ["", "Fuerza", ""] };
+        await run();
+        expect(await repos.routineSettings.get("u1")).toEqual({
+            userId: "u1",
+            activeSlot: 2,
+            names: ["", "Fuerza", ""],
+        });
+        expect((await repos.routines.listActive("u1")).map((r) => r.id)).toEqual(["r2"]);
+        expect((await repos.routines.listByUser("u1")).map((r) => r.id).sort()).toEqual(["r1", "r2"]);
+    });
+
+    it("keeps a pending routine's weekday only within its own slot", async () => {
+        await repos.routines.save({ ...routine, id: "local-r", slot: 2 });
+        transport.routines = [
+            routineToRow({ ...routine, id: "srv-1" }),
+            routineToRow({ ...routine, id: "srv-2", slot: 2 }),
+        ];
+        await run();
+        expect((await repos.routines.listByUser("u1")).map((r) => r.id).sort()).toEqual(["local-r", "srv-1"]);
     });
 });

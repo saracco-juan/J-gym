@@ -35,7 +35,12 @@ import {
     type PersonalRecord,
     type ProgressSeries,
 } from "@/core/progress";
-import type { RoutineSavePlan } from "@/core/routine";
+import {
+    DEFAULT_ROUTINE_SETTINGS,
+    shareProgress,
+    type RoutineSavePlan,
+    type RoutineSlot,
+} from "@/core/routine";
 import { scheduledWeekdays } from "@/core/stats/training-days";
 import { computePersonalBests } from "@/core/use-cases";
 import type { ActiveSessionRecord } from "./db";
@@ -58,6 +63,7 @@ export interface WeeklyRoutineInput {
     exercises: IRoutineExercise[];
 }
 
+/** Whether the user has any saved routine (onboarding is done). */
 export async function hasRoutines(repos: LocalRepositories, userId: string): Promise<boolean> {
     return (await repos.routines.listByUser(userId)).length > 0;
 }
@@ -219,8 +225,9 @@ export async function loadExerciseHistory(
 }
 
 /**
- * Onboarding save. A day that already has a routine keeps its id (the server
- * allows one routine per user and day); new days get a client UUID.
+ * Onboarding save, into the active saved routine. A day that already has a
+ * routine keeps its id (the server allows one routine per user, slot and
+ * day); new days get a client UUID.
  */
 export async function saveWeeklyRoutine(
     repos: LocalRepositories,
@@ -228,33 +235,39 @@ export async function saveWeeklyRoutine(
     templates: WeeklyRoutineInput[],
     newId: () => string = () => crypto.randomUUID()
 ): Promise<void> {
+    const { activeSlot } = await repos.routineSettings.get(userId);
     for (const tmpl of templates) {
         const existing = await repos.routines.getByDay(userId, tmpl.dayName);
         await repos.routines.save({
             id: existing?.id ?? newId(),
             userId,
             dayName: tmpl.dayName,
+            slot: activeSlot,
             exercises: tmpl.exercises,
         });
     }
 }
 
 export interface RoutineEditorData {
+    /** Saved routine being edited. */
+    slot: RoutineSlot;
     templates: IRoutineTemplate[];
     /** Routine of the unfinished session, if any: its day must not be deleted. */
     activeTemplateId: string | null;
 }
 
-/** What the routine editor starts from, all local. */
+/** What the routine editor starts from, all local: one saved routine (the active one by default). */
 export async function loadRoutineEditor(
     repos: LocalRepositories,
-    userId: string
+    userId: string,
+    slot?: RoutineSlot
 ): Promise<RoutineEditorData> {
+    const editing = slot ?? (await repos.routineSettings.get(userId)).activeSlot;
     const [templates, saved] = await Promise.all([
-        repos.routines.listByUser(userId),
+        repos.routines.listSlot(userId, editing),
         repos.activeSession.get(userId).catch(() => undefined),
     ]);
-    return { templates, activeTemplateId: saved?.meta?.templateId ?? null };
+    return { slot: editing, templates, activeTemplateId: saved?.meta?.templateId ?? null };
 }
 
 /**
@@ -282,6 +295,11 @@ export async function resetUserData(repos: LocalRepositories, userId: string): P
     }
     await repos.activeSession.clear(userId);
     await repos.dayOverrides.clearUser(userId);
+    // Saved routines start over: slot 1 active, default names.
+    const settings = await repos.routineSettings.get(userId);
+    if (settings.activeSlot !== DEFAULT_ROUTINE_SETTINGS.activeSlot || settings.names.some((n) => n !== "")) {
+        await repos.routineSettings.save({ userId, ...DEFAULT_ROUTINE_SETTINGS });
+    }
 }
 
 export interface FinishWorkoutInput {
@@ -328,6 +346,16 @@ export async function finishWorkoutLocally(
         previousBests,
     });
     await repos.workoutLogs.commitWorkout(input.userId, result.log, result.updatedRoutine);
+    // Progress is shared between saved routines: the same exercise in the
+    // other routines takes the new scheme.
+    if (result.updatedRoutine) {
+        const others = shareProgress({
+            before: routine,
+            after: result.updatedRoutine,
+            templates: await repos.routines.listByUser(input.userId),
+        });
+        for (const template of others) await repos.routines.save(template);
+    }
     return result;
 }
 
@@ -369,7 +397,7 @@ export async function loadWeekPlan(
     const week = currentWeekDates(today);
     const [rows, templates, logs, saved] = await Promise.all([
         repos.dayOverrides.listForRange(userId, week[0], week[6]),
-        repos.routines.listByUser(userId),
+        repos.routines.listActive(userId),
         repos.workoutLogs.listByUser(userId),
         repos.activeSession.get(userId).catch(() => undefined),
     ]);

@@ -17,3 +17,11 @@ Es el registro inmutable de la sesión.
 ## Objetivos por serie
 `RoutineTemplate` guarda un objetivo (reps y peso) por serie. El editor de rutina permite "Igual en todas" o "Por serie".
 
+
+## Rutinas guardadas (mazos)
+El usuario guarda hasta 3 rutinas semanales y entrena una, la activa.
+- Cada `RoutineTemplate` (un día) lleva `slot` (1 a 3; sin `slot` = 1). Un día de la semana es único por usuario y slot.
+- `routine_settings` (una fila por usuario) guarda `active_slot` y `deck_names` (3 nombres; "" = "Rutina N").
+- El dashboard, el entrenamiento, el intercambio de días y las estadísticas leen solo la rutina activa.
+- **Progreso compartido:** al terminar un entrenamiento, si un ejercicio cambió de esquema, el mismo ejercicio en las otras rutinas toma el esquema nuevo. Los otros días de la misma rutina no se tocan.
+- **Copiar de otro usuario:** se copian días, ejercicios, series y repeticiones, con peso 0 (nunca se sugiere peso). Un ejercicio personalizado del otro usuario queda como nombre libre.

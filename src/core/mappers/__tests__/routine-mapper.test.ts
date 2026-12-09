@@ -113,6 +113,7 @@ describe("routineToRow", () => {
             id: "r1",
             user_id: "u1",
             day_name: "lunes",
+            slot: 1,
             schema_version: 2,
             exercises: [
                 {
@@ -127,6 +128,22 @@ describe("routineToRow", () => {
     });
 
     it("round-trips through routineFromRow", () => {
-        expect(routineFromRow(routineToRow(routine))).toEqual(routine);
+        expect(routineFromRow(routineToRow(routine))).toEqual({ ...routine, slot: 1 });
+    });
+});
+
+describe("routine slot", () => {
+    it("reads the slot, falling back to 1 when missing or invalid", () => {
+        const row = { id: "r", user_id: "u", day_name: "lunes", exercises: [] };
+        expect(routineFromRow({ ...row, slot: 2 }).slot).toBe(2);
+        expect(routineFromRow({ ...row, slot: "3" }).slot).toBe(3);
+        expect(routineFromRow(row).slot).toBe(1);
+        expect(routineFromRow({ ...row, slot: 7 }).slot).toBe(1);
+    });
+
+    it("always writes a slot, 1 by default", () => {
+        const routine = { id: "r", userId: "u", dayName: "lunes", exercises: [] };
+        expect(routineToRow(routine).slot).toBe(1);
+        expect(routineToRow({ ...routine, slot: 3 }).slot).toBe(3);
     });
 });

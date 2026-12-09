@@ -109,5 +109,11 @@ export function createSupabaseTransport(client: SupabaseClient): SyncTransport {
             }),
         fetchDayOverrides: (userId) =>
             select(client.from("day_overrides").select("*").eq("user_id", userId)),
+        async fetchRoutineSettings(userId) {
+            const rows = await select(
+                client.from("routine_settings").select("*").eq("user_id", userId).limit(1)
+            );
+            return rows[0] ?? null;
+        },
     };
 }

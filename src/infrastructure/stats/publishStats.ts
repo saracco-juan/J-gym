@@ -39,7 +39,7 @@ export async function publishOwnStats(
     }
 
     const [templates, logs, rows] = await Promise.all([
-        repos.routines.listByUser(userId),
+        repos.routines.listActive(userId),
         repos.workoutLogs.listByUser(userId),
         repos.dayOverrides.listByUser(userId),
     ]);

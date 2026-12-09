@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * RoutineEditor — edit the weekly routine after onboarding: add or delete
- * days, and per day add, remove and reorder exercises and edit their sets,
- * reps and target weight. Saves locally and syncs through the outbox.
+ * RoutineEditor — the saved routines (up to three, one active) and the editor
+ * of the selected one: add or delete days, and per day add, remove and
+ * reorder exercises and edit their sets, reps and target weight. Saves online.
  */
 
 import { useState } from "react";
@@ -11,16 +11,16 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash } from "@phosphor-icons/react";
 import { weekdayLabel } from "@/core/routine";
 import BackButton from "@/presentation/components/ui/BackButton";
-import ConfirmSheet from "@/presentation/components/ui/ConfirmSheet";
-import ExercisePicker from "@/presentation/components/workout/ExercisePicker";
-import AddDaySheet from "./AddDaySheet";
 import EmptyRoutine from "./EmptyRoutine";
 import OfflineNotice from "@/presentation/components/sync/OfflineNotice";
 import ExerciseEditorCard from "./ExerciseEditorCard";
 import RoutineEditorSkeleton from "./RoutineEditorSkeleton";
 import { useRoutineEditor } from "./useRoutineEditor";
+import DeckBar from "./DeckBar";
+import RoutineEditorSheets, { type EditorSheet as Sheet } from "./RoutineEditorSheets";
+import { useDecks } from "./useDecks";
+import type { RoutineSlot } from "@/core/routine";
 
-type Sheet = "add-day" | "add-exercise" | "delete-day" | "discard" | null;
 
 function Alert({ children }: { children: React.ReactNode }) {
     return (
@@ -33,7 +33,10 @@ function Alert({ children }: { children: React.ReactNode }) {
 export default function RoutineEditor() {
     const router = useRouter();
     const editor = useRoutineEditor();
+    const decks = useDecks();
     const [sheet, setSheet] = useState<Sheet>(null);
+    // Saved routine to switch to once unsaved edits are discarded.
+    const [nextSlot, setNextSlot] = useState<RoutineSlot | null>(null);
     const { activeDay, draft, issues, actions } = editor;
 
     if (editor.isLoading) return <RoutineEditorSkeleton />;
@@ -43,6 +46,11 @@ export default function RoutineEditor() {
     const isDayInProgress = activeDay !== null && activeDay.id === editor.activeTemplateId;
     const goBack = () => (window.history.length > 1 ? router.back() : router.push("/dashboard"));
     const requestBack = () => (editor.isDirty ? setSheet("discard") : goBack());
+    const requestSlot = (slot: RoutineSlot) => {
+        if (!editor.isDirty) return actions.selectSlot(slot);
+        setNextSlot(slot);
+        setSheet("discard");
+    };
 
     return (
         <div className="flex flex-col gap-4 pb-28">
@@ -51,11 +59,13 @@ export default function RoutineEditor() {
             </div>
 
             <div className="px-4">
-                <h1 className="heading-5 text-text-primary">Editar rutina</h1>
+                <h1 className="heading-5 text-text-primary">Mis rutinas</h1>
                 <p className="caption-5 text-text-muted">
-                    Los cambios se guardan en tu dispositivo y se sincronizan cuando haya conexión.
+                    Guardá hasta 3 rutinas y elegí cuál entrenás. El progreso de un ejercicio se comparte entre todas.
                 </p>
             </div>
+
+            <DeckBar flow={decks} editing={editor.slot} onSelect={requestSlot} />
 
             {dayIssue("days") && <Alert>{dayIssue("days")?.message}</Alert>}
             {editor.saveError && <Alert>{editor.saveError}</Alert>}
@@ -153,55 +163,21 @@ export default function RoutineEditor() {
                 </button>
             </div>
 
-            {sheet === "add-day" && (
-                <AddDaySheet
-                    weekdays={editor.freeWeekdays}
-                    onSelect={(dayName) => {
-                        actions.addDay(dayName);
-                        setSheet(null);
-                    }}
-                    onClose={() => setSheet(null)}
-                />
-            )}
-
-            {sheet === "add-exercise" && activeDay && (
-                <ExercisePicker
-                    mode="add"
-                    exclude={activeDay.exercises.flatMap((e) => (e.ref ? [e.ref] : []))}
-                    onSelect={(exercise) => {
-                        actions.addExercise(activeDay.id, exercise);
-                        setSheet(null);
-                    }}
-                    onClose={() => setSheet(null)}
-                />
-            )}
-
-            {sheet === "delete-day" && activeDay && (
-                <ConfirmSheet
-                    title={`¿Eliminar ${weekdayLabel(activeDay.dayName)}?`}
-                    message="Se quita la rutina de este día con sus ejercicios. Tus entrenamientos anteriores no cambian. Se aplica cuando guardes."
-                    confirmLabel="Eliminar día"
-                    cancelLabel="Conservar día"
-                    destructive
-                    onConfirm={() => {
-                        actions.removeDay(activeDay.id);
-                        setSheet(null);
-                    }}
-                    onCancel={() => setSheet(null)}
-                />
-            )}
-
-            {sheet === "discard" && (
-                <ConfirmSheet
-                    title="¿Descartar los cambios?"
-                    message="Hay cambios sin guardar en tu rutina. Si sales ahora, se pierden."
-                    confirmLabel="Descartar cambios"
-                    cancelLabel="Seguir editando"
-                    destructive
-                    onConfirm={goBack}
-                    onCancel={() => setSheet(null)}
-                />
-            )}
+            <RoutineEditorSheets
+                sheet={sheet}
+                editor={editor}
+                onClose={() => setSheet(null)}
+                onDiscard={() => {
+                    setSheet(null);
+                    if (nextSlot === null) return goBack();
+                    actions.selectSlot(nextSlot);
+                    setNextSlot(null);
+                }}
+                onKeepEditing={() => {
+                    setSheet(null);
+                    setNextSlot(null);
+                }}
+            />
         </div>
     );
 }
