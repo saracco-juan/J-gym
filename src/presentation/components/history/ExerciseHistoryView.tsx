@@ -20,6 +20,7 @@ function HistoryScreen() {
     const searchParams = useSearchParams();
     const key = searchParams.get("ref");
     const userId = useSyncStore((s) => s.userId);
+    const dataVersion = useSyncStore((s) => s.dataVersion);
     const [history, setHistory] = useState<ExerciseHistoryResult | null>(null);
     const [error, setError] = useState(false);
 
@@ -36,7 +37,8 @@ function HistoryScreen() {
         return () => {
             cancelled = true;
         };
-    }, [userId, key]);
+        // dataVersion: a refresh from the server changed the data.
+    }, [userId, key, dataVersion]);
 
     if (!key || userId === null) {
         return (

@@ -18,7 +18,7 @@ import DashboardSkeleton, { ExerciseListSkeleton } from "./DashboardSkeleton";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
 import { hasRoutines, isDayLocked, loadDayData, loadStagnantExercises } from "@/infrastructure/local/queries";
 import type { DayDataResult } from "@/infrastructure/local/queries";
-import { refreshOwnProfile, waitForFirstPull } from "@/infrastructure/sync/syncRuntime";
+import { refreshOwnProfile, waitForFirstRefresh } from "@/infrastructure/sync/syncRuntime";
 import LinkEmailBanner from "@/presentation/components/auth/LinkEmailBanner";
 import { useAuthStore } from "@/presentation/stores/useAuthStore";
 import { refreshProfile, useProfileStore } from "@/presentation/stores/useProfileStore";
@@ -64,6 +64,8 @@ export default function DashboardClient() {
     // undefined while resolving, null when signed out. Read from local storage:
     // no network round trip is needed to render cached data.
     const userId = useSyncStore((s) => s.userId);
+    // Bumps when a refresh from the server changed local data: reload.
+    const dataVersion = useSyncStore((s) => s.dataVersion);
 
     const [activeWeek, setActiveWeek] = useState<Date>(() => new Date());
     const [selectedDate, setSelectedDate] = useState(getTodayStr);
@@ -86,7 +88,7 @@ export default function DashboardClient() {
             let has = await hasRoutines(repos, id);
             if (!has) {
                 // New device: the server may already hold this user's routines.
-                await waitForFirstPull(id);
+                await waitForFirstRefresh(id);
                 has = await hasRoutines(repos, id);
             }
             if (cancelled) return;
@@ -143,7 +145,7 @@ export default function DashboardClient() {
         return () => {
             cancelled = true;
         };
-    }, [selectedDate, isCheckingOnboarding, userId]);
+    }, [selectedDate, isCheckingOnboarding, userId, dataVersion]);
 
     // ─── Stagnant exercises (local logs) ─────────────────────
 
@@ -158,7 +160,7 @@ export default function DashboardClient() {
         return () => {
             cancelled = true;
         };
-    }, [isCheckingOnboarding, userId]);
+    }, [isCheckingOnboarding, userId, dataVersion]);
 
     // ─── Week navigation ────────────────────────────────────
 

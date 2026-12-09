@@ -5,6 +5,7 @@
  * account stays. Explains why it is blocked during a workout. Presentational.
  */
 
+import OfflineNotice from "@/presentation/components/sync/OfflineNotice";
 import BottomSheet from "@/presentation/components/ui/BottomSheet";
 import type { ResetDataFlow } from "./useResetData";
 
@@ -23,6 +24,11 @@ export default function ResetDataSheet({ flow }: { flow: ResetDataFlow }) {
                 Se borran tu rutina y todos tus entrenamientos. Tu cuenta, tu nombre y tu color se
                 mantienen. No se puede deshacer.
             </p>
+            {!flow.online && (
+                <div className="mt-3">
+                    <OfflineNotice text="Necesitás conexión para reiniciar tus datos." />
+                </div>
+            )}
             {message && (
                 <p role="alert" className="body-6 mt-3 text-danger-text">
                     {message}
@@ -32,7 +38,7 @@ export default function ResetDataSheet({ flow }: { flow: ResetDataFlow }) {
                 <button
                     type="button"
                     onClick={() => void flow.confirm()}
-                    disabled={flow.block !== null || flow.busy}
+                    disabled={flow.block !== null || flow.busy || !flow.online}
                     aria-busy={flow.busy}
                     className={DESTRUCTIVE}
                 >

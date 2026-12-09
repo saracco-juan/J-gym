@@ -22,6 +22,9 @@ import {
     type WeekPlan,
     type WeekPlanDay,
 } from "@/infrastructure/local/queries";
+import { saveOnline } from "@/infrastructure/sync/syncRuntime";
+import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 import { requestStatsPublish } from "@/presentation/stats/requestStatsPublish";
 import { useSyncStore } from "@/presentation/stores/useSyncStore";
 
@@ -42,6 +45,8 @@ export interface SwapOption {
 
 export function useWeekSwap() {
     const userId = useSyncStore((s) => s.userId);
+    const dataVersion = useSyncStore((s) => s.dataVersion);
+    const online = useOnline();
     const [plan, setPlan] = useState<WeekPlan | null>(null);
     const [loadError, setLoadError] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
@@ -62,7 +67,8 @@ export function useWeekSwap() {
         void reload();
         // Saving the routine can turn a day into a rest day or back.
         return subscribeLocalWrites(() => void reload());
-    }, [reload]);
+        // dataVersion: a refresh from the server changed the data.
+    }, [reload, dataVersion]);
 
     /** Swap targets for each date, with the reason a target is blocked. */
     const optionsFor = useCallback(
@@ -92,14 +98,15 @@ export function useWeekSwap() {
             setIsBusy(true);
             setActionError(null);
             try {
-                const result = await write(userId, toLocalDateStr(new Date()));
+                const result = await saveOnline(() => write(userId, toLocalDateStr(new Date())));
                 if (result.ok) void requestStatsPublish();
                 else setActionError(SWAP_BLOCK_LABELS[result.reason]);
                 setSource(null);
-                await reload();
-            } catch {
-                setActionError("No se pudo guardar el cambio. Probá de nuevo.");
+            } catch (error) {
+                setActionError(onlineSaveFailure(error, "No se pudo guardar el cambio. Probá de nuevo."));
+                setSource(null);
             } finally {
+                await reload();
                 setIsBusy(false);
             }
         },
@@ -124,6 +131,7 @@ export function useWeekSwap() {
         loadError,
         actionError,
         isBusy,
+        online,
         swappable,
         source: plan?.days.find((d) => d.date === source) ?? null,
         sourceOptions: source ? optionsFor(source) : [],
