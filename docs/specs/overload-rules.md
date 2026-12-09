@@ -15,6 +15,9 @@ El plan puede tener reps y peso distintos en cada serie (ej. 12/10/8 con 20/25/3
 * **Éxito:** cada serie conserva su peso; la serie agregada copia el peso de la última serie (un valor que cargó el usuario, nunca calculado).
 * **Evolución:** se pide el peso nuevo de cada serie si el plan variaba, o uno solo si todas tenían el mismo. Los inputs arrancan vacíos.
 
+### Peso real mayor al objetivo
+Si en una serie se registra más peso que el objetivo, ese peso pasa a ser el objetivo de esa serie para la próxima sesión (lo cargó el usuario; la app no lo calcula). Un peso menor nunca baja el objetivo. Esto también completa el peso de una rutina creada sin peso. Solo aplica a ejercicios planificados: un reemplazo del día no toca la rutina.
+
 ## 2. Testing Requerido
 Cualquier modificación a este motor requiere pruebas unitarias en Jest:
 1.  **Happy Path:** Alcanza el límite de reps y evoluciona el esquema.
