@@ -38,6 +38,7 @@ import {
     saveRoutineEdits,
     type RoutineEditorData,
 } from "@/infrastructure/local/queries";
+import type { RoutineSlot } from "@/core/routine";
 import { saveOnline } from "@/infrastructure/sync/syncRuntime";
 import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
 import { useOnline } from "@/presentation/components/sync/useOnline";
@@ -56,6 +57,8 @@ export function useRoutineEditor() {
     const [isSaving, setIsSaving] = useState(false);
     const [loadError, setLoadError] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
+    // Saved routine the user asked to edit; undefined = the active one.
+    const [slot, setSlot] = useState<RoutineSlot | undefined>(undefined);
     // Unsaved edits (or a save in flight): a refresh must not replace the draft.
     const keepDraft = useRef(false);
 
@@ -68,7 +71,7 @@ export function useRoutineEditor() {
         // dataVersion: a refresh from the server changed the data; reload a clean editor.
         if (keepDraft.current) return;
         let cancelled = false;
-        loadRoutineEditor(getLocalRepositories(), userId)
+        loadRoutineEditor(getLocalRepositories(), userId, slot)
             .then((data) => {
                 if (cancelled) return;
                 const initial = draftFromTemplates(data.templates);
@@ -84,7 +87,7 @@ export function useRoutineEditor() {
         return () => {
             cancelled = true;
         };
-    }, [router, userId, dataVersion]);
+    }, [router, userId, dataVersion, slot]);
 
     const initialJson = useMemo(
         () => (stored ? JSON.stringify(draftFromTemplates(stored.templates)) : ""),
@@ -111,6 +114,16 @@ export function useRoutineEditor() {
 
     const actions = {
         selectDay: setActiveDayId,
+        /** Edits another saved routine. Unsaved edits of this one are dropped (the screen confirms first). */
+        selectSlot: (next: RoutineSlot) => {
+            if (next === (stored?.slot ?? slot)) return;
+            keepDraft.current = false;
+            setAttempted(false);
+            setSaveError(null);
+            setStored(null);
+            setActiveDayId(null);
+            setSlot(next);
+        },
         addDay: (dayName: string) => {
             const id = crypto.randomUUID();
             edit((days) => addDay(days, dayName, id));
@@ -155,7 +168,7 @@ export function useRoutineEditor() {
                 router.push("/dashboard");
             };
             try {
-                const plan = planRoutineSave({ userId, original: stored.templates, draft });
+                const plan = planRoutineSave({ userId, original: stored.templates, draft, slot: stored.slot });
                 await saveOnline(() => saveRoutineEdits(getLocalRepositories(), plan));
                 done();
             } catch (error) {
@@ -173,6 +186,7 @@ export function useRoutineEditor() {
         saveError,
         isSaving,
         isDirty,
+        slot: stored?.slot ?? slot,
         online,
         attempted,
         draft,

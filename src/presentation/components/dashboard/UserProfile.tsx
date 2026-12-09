@@ -152,7 +152,7 @@ export default function UserProfile() {
                         onClick={() => router.push("/routine")}
                         className={MENU_ITEM}
                     >
-                        <PencilSimple size={20} weight="bold" /> Editar rutina
+                        <PencilSimple size={20} weight="bold" /> Mis rutinas
                     </button>
 
                     {/* Logout */}

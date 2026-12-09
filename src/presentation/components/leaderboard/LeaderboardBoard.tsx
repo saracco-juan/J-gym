@@ -14,12 +14,15 @@ import { LeaderboardEmpty, LeaderboardError } from "./LeaderboardMessages";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import LeaderboardTabs, { TAB_PANEL_ID, tabId } from "./LeaderboardTabs";
 import PlayerSheet from "./PlayerSheet";
+import SharedRoutineSheet from "./SharedRoutineSheet";
 import { useLeaderboard } from "./useLeaderboard";
 
 export default function LeaderboardBoard({ userId }: { userId: string }) {
     const { state, reload } = useLeaderboard();
     const [tab, setTab] = useState<LeaderboardTab>("streak");
     const [openUserId, setOpenUserId] = useState<string | null>(null);
+    // The opened player's routine sheet replaces their card while open.
+    const [routineOpen, setRoutineOpen] = useState(false);
 
     const ranked = useMemo(
         () => (state.status === "ready" ? rankEntries(state.result.entries, tab, state.today) : []),
@@ -56,7 +59,10 @@ export default function LeaderboardBoard({ userId }: { userId: string }) {
                                     ranked={r}
                                     tab={tab}
                                     isOwn={r.entry.profile.userId === userId}
-                                    onOpen={() => setOpenUserId(r.entry.profile.userId)}
+                                    onOpen={() => {
+                                        setRoutineOpen(false);
+                                        setOpenUserId(r.entry.profile.userId);
+                                    }}
                                 />
                             ))}
                         </ol>
@@ -64,7 +70,20 @@ export default function LeaderboardBoard({ userId }: { userId: string }) {
                 </>
             )}
 
-            {opened && <PlayerSheet entry={opened.entry} onClose={() => setOpenUserId(null)} />}
+            {opened && !routineOpen && (
+                <PlayerSheet
+                    entry={opened.entry}
+                    onClose={() => setOpenUserId(null)}
+                    onViewRoutine={opened.entry.profile.userId === userId ? undefined : () => setRoutineOpen(true)}
+                />
+            )}
+            {opened && routineOpen && (
+                <SharedRoutineSheet
+                    userId={opened.entry.profile.userId}
+                    displayName={opened.entry.profile.displayName}
+                    onClose={() => setRoutineOpen(false)}
+                />
+            )}
         </div>
     );
 }
