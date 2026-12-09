@@ -23,4 +23,6 @@ export interface ISetResult {
     setNumber: number;
     actualReps: number;
     actualWeight: number;
+    /** True when the set was taken to muscular failure. Absent otherwise. */
+    toFailure?: boolean;
 }

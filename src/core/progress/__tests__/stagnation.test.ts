@@ -189,6 +189,7 @@ describe("isStagnantHistory", () => {
         bestWeight: 60,
         bestReps: 5,
         volume: 300,
+        failureSets: 0,
         status,
     });
 

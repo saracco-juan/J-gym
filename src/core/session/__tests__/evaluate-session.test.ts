@@ -74,6 +74,21 @@ describe("evaluateSession payload", () => {
         ]);
     });
 
+    it("carries the failure mark of a set into the log", () => {
+        const state = run(start, {
+            type: "logSet",
+            exerciseKey: "bench",
+            setNumber: 1,
+            reps: 10,
+            weight: 60,
+            toFailure: true,
+        });
+        const bench = evaluateSession(state, new SpyStrategy()).exercises.find(
+            (e) => e.exercise.id === "bench"
+        )!;
+        expect(bench.sets).toEqual([{ setNumber: 1, actualReps: 10, actualWeight: 60, toFailure: true }]);
+    });
+
     it("records partially logged exercises as failed with only the logged sets", () => {
         const state = run(start, {
             type: "completeSetAsPlanned",

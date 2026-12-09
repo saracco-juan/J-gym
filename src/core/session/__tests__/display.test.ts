@@ -86,6 +86,16 @@ describe("formatExerciseScheme", () => {
         expect(formatExerciseScheme(e)).toBe("3×8");
     });
 
+    it("lists per-set reps and the weight range of a pyramid", () => {
+        const e = exercise({ sets: [set(1, 12, 20), set(2, 10, 25), set(3, 8, 30)] });
+        expect(formatExerciseScheme(e)).toBe("3×(12/10/8) · 20→30kg");
+    });
+
+    it("shows a weight range with uniform reps", () => {
+        const e = exercise({ sets: [set(1, 8, 20), set(2, 8, 22.5), set(3, 8, 25)] });
+        expect(formatExerciseScheme(e)).toBe("3×8 · 20→25kg");
+    });
+
     it("says there is no target when planned values are zero", () => {
         const e = exercise({ sets: [set(1, 0, 0), set(2, 0, 0)] });
         expect(formatExerciseScheme(e)).toBe("Sin objetivo");

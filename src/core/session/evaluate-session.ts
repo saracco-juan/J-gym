@@ -1,9 +1,10 @@
 import type { ISetPlan, ISetResult } from "../domain/exercises";
+import { describePlanLoad, describePlanScheme } from "../domain/set-plan";
 import type { IWorkoutExercise } from "../domain/workout-log";
 import { evaluateOverload } from "../use-cases/evaluate-overload";
 import type { IOverloadStrategy, IOverloadSuggestion } from "../strategies/overload-strategy.interface";
 import { deriveExerciseStatus } from "./derive-exercise-status";
-import type { SessionExercise, SessionState } from "./types";
+import type { LoggedSet, SessionExercise, SessionState } from "./types";
 
 export interface SessionEvaluation {
     /** Log payload: one entry per exercise that was done, skipped or replaced. */
@@ -12,12 +13,17 @@ export interface SessionEvaluation {
     suggestions: Record<string, IOverloadSuggestion>;
 }
 
+function toResult(setNumber: number, logged: LoggedSet): ISetResult {
+    return {
+        setNumber,
+        actualReps: logged.reps,
+        actualWeight: logged.weight,
+        ...(logged.toFailure ? { toFailure: true } : {}),
+    };
+}
+
 function loggedResults(exercise: SessionExercise): ISetResult[] {
-    return exercise.sets.flatMap((s) =>
-        s.logged
-            ? [{ setNumber: s.setNumber, actualReps: s.logged.reps, actualWeight: s.logged.weight }]
-            : []
-    );
+    return exercise.sets.flatMap((s) => (s.logged ? [toResult(s.setNumber, s.logged)] : []));
 }
 
 /**
@@ -28,7 +34,7 @@ function contiguousResults(exercise: SessionExercise): ISetResult[] {
     const results: ISetResult[] = [];
     for (const s of exercise.sets) {
         if (!s.logged) break;
-        results.push({ setNumber: s.setNumber, actualReps: s.logged.reps, actualWeight: s.logged.weight });
+        results.push(toResult(s.setNumber, s.logged));
     }
     return results;
 }
@@ -51,12 +57,10 @@ function loggedBelowTargetWeight(exercise: SessionExercise): boolean {
 }
 
 function maintainScheme(plannedSets: ISetPlan[]): IOverloadSuggestion {
-    const reps = plannedSets[0].targetReps;
-    const weight = plannedSets[0].targetWeight;
     return {
         type: "maintain",
         nextSets: plannedSets.map((s) => ({ ...s })),
-        message: `Se usó menos peso del planeado. Mantener ${plannedSets.length}x${reps} con ${weight}kg.`,
+        message: `Se usó menos peso del planeado. Mantener ${describePlanScheme(plannedSets)} con ${describePlanLoad(plannedSets)}.`,
     };
 }
 

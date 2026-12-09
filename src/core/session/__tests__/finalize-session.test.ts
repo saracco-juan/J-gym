@@ -1,4 +1,4 @@
-import { finalizeSession, pendingWeightKeys } from "../finalize-session";
+import { finalizeSession, pendingWeightKeys, weightPrompt } from "../finalize-session";
 import { evaluateSession } from "../evaluate-session";
 import { createSession } from "../session-state";
 import { sessionReducer } from "../session-reducer";
@@ -82,7 +82,7 @@ describe("finalizeSession", () => {
     const state = completedAll(createSession(routine.exercises));
 
     it("builds the log from the evaluation, owned by the user and linked to the routine", () => {
-        const { log } = finalizeSession({ ...base, state, weightOverrides: { bench: 62.5 } });
+        const { log } = finalizeSession({ ...base, state, weightOverrides: { bench: [62.5] } });
         expect(log).toMatchObject({
             id: "log-1",
             userId: "u1",
@@ -94,7 +94,7 @@ describe("finalizeSession", () => {
     });
 
     it("applies suggestions to the routine and uses the manual weight for increases", () => {
-        const { updatedRoutine } = finalizeSession({ ...base, state, weightOverrides: { bench: 62.5 } });
+        const { updatedRoutine } = finalizeSession({ ...base, state, weightOverrides: { bench: [62.5] } });
         const byId = Object.fromEntries((updatedRoutine as IRoutineTemplate).exercises.map((e) => [e.exercise.id, e.sets]));
         expect(byId.bench.map((s) => s.targetWeight)).toEqual([62.5, 62.5, 62.5]);
         expect(byId.bench[0].targetReps).toBe(8);
@@ -110,7 +110,7 @@ describe("finalizeSession", () => {
 
     it("does not mutate the input routine", () => {
         const snapshot = JSON.parse(JSON.stringify(routine));
-        finalizeSession({ ...base, state, weightOverrides: { bench: 70 } });
+        finalizeSession({ ...base, state, weightOverrides: { bench: [70] } });
         expect(routine).toEqual(snapshot);
     });
 
@@ -126,5 +126,56 @@ describe("finalizeSession", () => {
         const withBests = new Map([["bench-press", 100], ["seated-cable-row", 10]]);
         const { newPRs } = finalizeSession({ ...base, state, weightOverrides: {}, previousBests: withBests });
         expect(newPRs).toEqual(["Remo", "Curl barra"]);
+    });
+});
+
+describe("per-set manual weights", () => {
+    const pyramidRoutine: IRoutineTemplate = {
+        ...routine,
+        exercises: [
+            {
+                exercise: { id: "bench", name: "Press banca" },
+                ref: { source: "catalog", id: "bench-press" },
+                sets: [
+                    { setNumber: 1, targetReps: 12, targetWeight: 60 },
+                    { setNumber: 2, targetReps: 12, targetWeight: 65 },
+                    { setNumber: 3, targetReps: 12, targetWeight: 70 },
+                ],
+            },
+        ],
+    };
+    const state = completedAll(createSession(pyramidRoutine.exercises));
+    const input = { ...base, routine: pyramidRoutine, state };
+
+    it("applies one typed weight per set", () => {
+        const { updatedRoutine } = finalizeSession({ ...input, weightOverrides: { bench: [62.5, 67.5, 72.5] } });
+        expect(updatedRoutine?.exercises[0].sets.map((s) => s.targetWeight)).toEqual([62.5, 67.5, 72.5]);
+        expect(updatedRoutine?.exercises[0].sets.every((s) => s.targetReps === 8)).toBe(true);
+    });
+
+    it("applies a single typed weight to every set", () => {
+        const { updatedRoutine } = finalizeSession({ ...input, weightOverrides: { bench: [75] } });
+        expect(updatedRoutine?.exercises[0].sets.map((s) => s.targetWeight)).toEqual([75, 75, 75]);
+    });
+
+    it("leaves the exercise unchanged when the typed weights do not cover every set", () => {
+        const { updatedRoutine } = finalizeSession({ ...input, weightOverrides: { bench: [62.5, 67.5] } });
+        expect(updatedRoutine).toBeNull();
+    });
+});
+
+describe("weightPrompt", () => {
+    const suggestion = (weights: number[]): IOverloadSuggestion => ({
+        type: "increase_weight",
+        message: "",
+        nextSets: weights.map((w, i) => ({ setNumber: i + 1, targetReps: 8, targetWeight: w })),
+    });
+
+    it("asks one weight when every set had the same weight", () => {
+        expect(weightPrompt(suggestion([60, 60, 60]))).toEqual({ perSet: false, setNumbers: [1, 2, 3] });
+    });
+
+    it("asks one weight per set when the weights varied", () => {
+        expect(weightPrompt(suggestion([60, 65, 70]))).toEqual({ perSet: true, setNumbers: [1, 2, 3] });
     });
 });

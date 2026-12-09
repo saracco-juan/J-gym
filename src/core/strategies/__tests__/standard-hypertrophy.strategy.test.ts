@@ -152,4 +152,71 @@ describe("StandardHypertrophyStrategy", () => {
             expect(result.nextSets[0].targetReps).toBe(8);
         });
     });
+
+    // ===================================================
+    // PER-SET TARGETS (pyramids): each set keeps its own target
+    // ===================================================
+    describe("Per-set targets", () => {
+        const pyramid: IPlannedExerciseData = {
+            sets: [
+                { setNumber: 1, targetReps: 12, targetWeight: 20 },
+                { setNumber: 2, targetReps: 10, targetWeight: 25 },
+                { setNumber: 3, targetReps: 8, targetWeight: 30 },
+            ],
+        };
+
+        function actualOf(reps: number[]): IActualExerciseData {
+            return {
+                sets: reps.map((r, i) => ({
+                    setNumber: i + 1,
+                    actualReps: r,
+                    actualWeight: pyramid.sets[i].targetWeight,
+                })),
+            };
+        }
+
+        it("compares each set with its own target reps", () => {
+            const result = strategy.evaluate(pyramid, actualOf([12, 10, 8]));
+            expect(result.type).not.toBe("maintain");
+        });
+
+        it("maintains when one set misses its own target", () => {
+            const result = strategy.evaluate(pyramid, actualOf([12, 9, 8]));
+            expect(result.type).toBe("maintain");
+            expect(result.nextSets).toEqual(pyramid.sets);
+        });
+
+        it("keeps each set's weight on progress and copies the last weight to the new set", () => {
+            const result = strategy.evaluate(pyramid, actualOf([12, 10, 8]));
+            expect(result.type).toBe("progress");
+            expect(result.nextSets.map((s) => s.targetWeight)).toEqual([20, 25, 30, 30]);
+            expect(result.nextSets.every((s) => s.targetReps === 8)).toBe(true);
+            expect(result.nextSets.map((s) => s.setNumber)).toEqual([1, 2, 3, 4]);
+        });
+
+        it("keeps each set's current weight as placeholder on increase_weight", () => {
+            const four: IPlannedExerciseData = {
+                sets: [20, 25, 30, 35].map((w, i) => ({
+                    setNumber: i + 1,
+                    targetReps: 12,
+                    targetWeight: w,
+                })),
+            };
+            const actual: IActualExerciseData = {
+                sets: four.sets.map((s) => ({
+                    setNumber: s.setNumber,
+                    actualReps: 12,
+                    actualWeight: s.targetWeight,
+                })),
+            };
+            const result = strategy.evaluate(four, actual);
+            expect(result.type).toBe("increase_weight");
+            expect(result.nextSets.map((s) => s.targetWeight)).toEqual([20, 25, 30]);
+        });
+
+        it("describes a varying load as a range in the message", () => {
+            const result = strategy.evaluate(pyramid, actualOf([12, 9, 8]));
+            expect(result.message).toContain("20→30kg");
+        });
+    });
 });
