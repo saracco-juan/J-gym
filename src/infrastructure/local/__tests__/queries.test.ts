@@ -13,6 +13,7 @@ import {
     loadExerciseHistory,
     loadRestorableSession,
     loadPersonalBests,
+    loadPreviousSets,
     loadStagnantExercises,
     loadRoutineEditor,
     loadWeekPlan,
@@ -230,6 +231,17 @@ describe("loadStagnantExercises", () => {
     });
 });
 
+describe("loadPreviousSets", () => {
+    it("returns the last sets before the date for each key, for this user only", async () => {
+        await repos.workoutLogs.save(log("l1", "2026-01-02", 60));
+        await repos.workoutLogs.save(log("l2", "2026-01-09", 70));
+        await repos.workoutLogs.save(log("l3", "2026-01-12", 200, "u2"));
+        expect(await loadPreviousSets(repos, "u1", ["bench-press", "pull-up"], "2026-01-12")).toEqual({
+            "bench-press": [{ setNumber: 1, actualReps: 5, actualWeight: 70 }],
+        });
+    });
+});
+
 describe("loadExerciseHistory", () => {
     it("builds the history, record and series of one exercise from the user's logs only", async () => {
         await repos.workoutLogs.save(log("l1", "2026-01-02", 60));
@@ -381,7 +393,7 @@ describe("resetUserData", () => {
 
 describe("finishWorkoutLocally", () => {
     const strategy = new StandardHypertrophyStrategy();
-    const finishInput = (overrides: Record<string, number> = {}) => ({
+    const finishInput = (overrides: Record<string, number[]> = {}) => ({
         userId: "u1",
         routineId: "r1",
         state: sessionReducer(createSession(monday.exercises), {
