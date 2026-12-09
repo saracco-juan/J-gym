@@ -12,7 +12,7 @@ UI copy is Spanish (voseo); code, comments and commits are English.
 ## Architecture
 Clean Architecture, dependencies point inward:
 `src/core` (pure TS, no React/browser/Supabase) ← `src/infrastructure` (Supabase, Dexie, sync engine, auth) ← `src/presentation` (components, Zustand stores) ← `src/app` (routes).
-Offline-first: writes go to Dexie + an outbox, then sync to Supabase.
+Online first, offline only for training: Supabase is the source of truth. Writes go to Dexie + an outbox and are pushed; then a refresh replaces local data with the server's (items with pending outbox entries are kept). Non-workout edits use `saveOnline` and are disabled offline.
 Specs: `docs/specs/overload-rules.md`, `docs/specs/data-model.md`.
 
 ## Rules
