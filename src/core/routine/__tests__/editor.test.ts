@@ -266,6 +266,12 @@ describe("planRoutineSave", () => {
         expect(plan(draftFromTemplates(original))).toEqual({ upserts: [], deletes: [] });
     });
 
+    it("stores the days of a saved routine in its slot", () => {
+        const draft = addDay(draftFromTemplates([]), "viernes", "new-day");
+        const result = planRoutineSave({ userId: "u1", original: [], draft, slot: 2 });
+        expect(result.upserts[0]).toMatchObject({ id: "new-day", dayName: "viernes", slot: 2 });
+    });
+
     it("upserts only the changed day and keeps untouched exercises exactly as stored", () => {
         const draft = updateExercise(draftFromTemplates(original), "r-mon", "ex-row", { reps: "12" });
         const result = plan(draft);

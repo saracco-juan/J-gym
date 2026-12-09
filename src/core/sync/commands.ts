@@ -10,10 +10,12 @@ import {
     dayOverrideToRow,
     logToRow,
     profileToRow,
+    routineSettingsToRow,
     routineToRow,
     statsToRow,
     type CustomExerciseWithUser,
     type DayOverrideWithUser,
+    type RoutineSettingsWithUser,
     type StatsPayload,
 } from "../mappers";
 import type { OutboxEntry } from "./outbox";
@@ -24,7 +26,8 @@ export type SyncTable =
     | "custom_exercises"
     | "profiles"
     | "public_stats"
-    | "day_overrides";
+    | "day_overrides"
+    | "routine_settings";
 
 /**
  * Outbox entity id of a swapped day. Scoped by user so pending writes of two
@@ -60,6 +63,8 @@ export function toSyncCommand(entry: OutboxEntry, userId: string, nowIso: string
                 throw new Error("A profile is never deleted by the client (it goes with its user).");
             case "stats":
                 throw new Error("Public stats are never deleted by the client (they go with their user).");
+            case "routineSettings":
+                throw new Error("Routine settings are never deleted by the client (a reset writes defaults).");
             case "routine":
                 return { kind: "delete", table: "routine_templates", id: entry.entityId };
             case "workoutLog":
@@ -106,6 +111,13 @@ export function toSyncCommand(entry: OutboxEntry, userId: string, nowIso: string
                 table: "profiles",
                 onConflict: "user_id",
                 row: { ...profileToRow(entry.payload as IProfile), user_id: userId },
+            };
+        case "routineSettings":
+            return {
+                kind: "upsert",
+                table: "routine_settings",
+                onConflict: "user_id",
+                row: { ...routineSettingsToRow(entry.payload as RoutineSettingsWithUser), user_id: userId },
             };
         case "stats":
             return {

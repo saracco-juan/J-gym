@@ -10,6 +10,7 @@ export type OutboxEntity =
     | "workoutLog"
     | "dayOverride"
     | "profile"
+    | "routineSettings"
     | "stats";
 export type OutboxOp = "upsert" | "delete";
 
@@ -47,6 +48,7 @@ export const ENTITY_PRIORITY: Readonly<Record<OutboxEntity, number>> = {
     workoutLog: 2,
     dayOverride: 3,
     profile: 4,
+    routineSettings: 4,
     stats: 5,
 };
 

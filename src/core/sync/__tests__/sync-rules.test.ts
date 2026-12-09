@@ -118,6 +118,25 @@ describe("toSyncCommand", () => {
         });
     });
 
+    it("maps the saved routines settings to an upsert on user_id", () => {
+        const cmd = toSyncCommand(
+            entry({
+                entity: "routineSettings",
+                entityId: "stale",
+                op: "upsert",
+                payload: { userId: "stale", activeSlot: 2, names: ["", "Fuerza", ""] },
+            }),
+            "u1",
+            "x"
+        );
+        expect(cmd).toEqual({
+            kind: "upsert",
+            table: "routine_settings",
+            onConflict: "user_id",
+            row: { user_id: "u1", active_slot: 2, deck_names: ["", "Fuerza", ""], schema_version: 1 },
+        });
+    });
+
     it("maps a log upsert and keeps an empty template as null", () => {
         const cmd = toSyncCommand(
             entry({ entity: "workoutLog", entityId: "l1", op: "upsert", payload: { ...log, templateId: "" } }),
@@ -215,6 +234,18 @@ describe("detachTemplate", () => {
 });
 
 describe("planRoutineRekeys", () => {
+    it("only matches a server routine of the same saved routine (slot)", () => {
+        const local = [{ ...routine, id: "local-2", slot: 2 }];
+        expect(planRoutineRekeys(local, [{ id: "srv-1", dayName: "lunes", slot: 1 }])).toEqual([]);
+        expect(planRoutineRekeys(local, [{ id: "srv-2", dayName: "lunes", slot: 2 }])).toEqual([
+            { from: "local-2", to: "srv-2" },
+        ]);
+        // No slot on either side means slot 1.
+        expect(planRoutineRekeys([{ ...routine, id: "l" }], [{ id: "s", dayName: "lunes" }])).toEqual([
+            { from: "l", to: "s" },
+        ]);
+    });
+
     it("re-keys a local routine to the server id of the same day", () => {
         const local = [{ ...routine, id: "local-1" }, { ...routine, id: "local-2", dayName: "martes" }];
         const server = [

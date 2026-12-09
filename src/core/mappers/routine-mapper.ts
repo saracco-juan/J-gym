@@ -1,4 +1,5 @@
 import type { IRoutineExercise, IRoutineTemplate, ISetPlan } from "../domain";
+import { isRoutineSlot, slotOf } from "../routine/decks";
 import { asArray, asNumber, asRecord, asString, parseExercise, resolveRef } from "./coerce";
 
 export const ROUTINE_SCHEMA_VERSION = 2;
@@ -7,6 +8,7 @@ export interface RoutineRow {
     id: string;
     user_id: string;
     day_name: string;
+    slot: number;
     exercises: unknown[];
     schema_version: number;
 }
@@ -43,6 +45,7 @@ export function routineFromRow(row: unknown): IRoutineTemplate {
         id: asString(rec.id),
         userId: asString(rec.user_id),
         dayName: asString(rec.day_name),
+        slot: isRoutineSlot(asNumber(rec.slot)) ? asNumber(rec.slot) : 1,
         exercises: routineExercisesFromRows(rec.exercises),
     };
 }
@@ -65,6 +68,7 @@ export function routineToRow(routine: IRoutineTemplate): RoutineRow {
         id: routine.id,
         user_id: routine.userId,
         day_name: routine.dayName,
+        slot: slotOf(routine),
         exercises: routine.exercises.map(exerciseToRow),
         schema_version: ROUTINE_SCHEMA_VERSION,
     };

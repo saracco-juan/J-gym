@@ -29,3 +29,17 @@ export type {
     DraftSetRow,
     RoutineSavePlan,
 } from "./editor";
+export {
+    DECK_NAME_MAX_LENGTH,
+    DEFAULT_ROUTINE_SETTINGS,
+    ROUTINE_SLOTS,
+    copyRoutine,
+    deckName,
+    isRoutineSlot,
+    normalizeDeckName,
+    shareProgress,
+    slotOf,
+    summarizeDecks,
+    templatesOfSlot,
+} from "./decks";
+export type { DeckSummary, RoutineSettings, RoutineSlot } from "./decks";

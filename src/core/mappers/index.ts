@@ -19,3 +19,11 @@ export { profileFromRow, profileToRow } from "./profile-mapper";
 export type { ProfileRow } from "./profile-mapper";
 export { STATS_SCHEMA_VERSION, publicStatsFromRow, statsToRow } from "./stats-mapper";
 export type { PublicStatsRow, StatsPayload } from "./stats-mapper";
+export {
+    ROUTINE_SETTINGS_SCHEMA_VERSION,
+    routineSettingsFromRow,
+    routineSettingsToRow,
+} from "./routine-settings-mapper";
+export type { RoutineSettingsRow, RoutineSettingsWithUser } from "./routine-settings-mapper";
+export { sharedRoutineFromJson } from "./shared-routine-mapper";
+export type { SharedRoutine } from "./shared-routine-mapper";
