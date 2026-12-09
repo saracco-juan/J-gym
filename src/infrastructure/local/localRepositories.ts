@@ -13,7 +13,13 @@
 import type { CustomExercise } from "@/core/catalog";
 import type { IProfile, IRoutineTemplate, IWorkoutLog } from "@/core/domain";
 import type { SessionState } from "@/core/session";
-import type { StatsPayload } from "@/core/mappers";
+import type { RoutineSettingsWithUser, StatsPayload } from "@/core/mappers";
+import {
+    DEFAULT_ROUTINE_SETTINGS,
+    slotOf,
+    templatesOfSlot,
+    type RoutineSlot,
+} from "@/core/routine";
 import type { UserStats } from "@/core/stats";
 import {
     coalesceEntry,
@@ -62,6 +68,8 @@ export interface RefreshChanges {
     dayOverrides: { put: DayOverrideRecord[]; removeDates: string[] };
     /** The server profile, or null to leave the local one. */
     profile: IProfile | null;
+    /** Saved routines settings from the server, or null to leave them. */
+    routineSettings?: RoutineSettingsWithUser | null;
 }
 
 function sameJson(a: unknown, b: unknown): boolean {
@@ -113,11 +121,30 @@ export function createLocalRepositories(
 
     const notify = () => deps.onWrite?.();
 
+    /** Saved routines of a user: active slot and names. Defaults when never set. */
+    async function readRoutineSettings(userId: string): Promise<RoutineSettingsWithUser> {
+        return (await db.routineSettings.get(userId)) ?? { userId, ...DEFAULT_ROUTINE_SETTINGS };
+    }
+
     const routines = {
         get: (id: string) => db.routines.get(id),
-        getByDay: (userId: string, dayName: string) =>
-            db.routines.where({ userId, dayName }).first(),
+        /** The day of the active routine. */
+        async getByDay(userId: string, dayName: string): Promise<IRoutineTemplate | undefined> {
+            const { activeSlot } = await readRoutineSettings(userId);
+            return (await db.routines.where({ userId, dayName }).toArray()).find(
+                (t) => slotOf(t) === activeSlot
+            );
+        },
+        /** Every day of every saved routine. */
         listByUser: (userId: string) => db.routines.where("userId").equals(userId).toArray(),
+        /** The days of the active routine: what the dashboard, workouts and stats use. */
+        async listActive(userId: string): Promise<IRoutineTemplate[]> {
+            const { activeSlot } = await readRoutineSettings(userId);
+            return templatesOfSlot(await db.routines.where("userId").equals(userId).toArray(), activeSlot);
+        },
+        async listSlot(userId: string, slot: RoutineSlot): Promise<IRoutineTemplate[]> {
+            return templatesOfSlot(await db.routines.where("userId").equals(userId).toArray(), slot);
+        },
         async save(routine: IRoutineTemplate): Promise<void> {
             await db.transaction("rw", [db.routines, db.outbox], async () => {
                 await db.routines.put(routine);
@@ -202,6 +229,18 @@ export function createLocalRepositories(
             await db.transaction("rw", [db.workoutLogs, db.outbox], async () => {
                 await db.workoutLogs.delete(id);
                 await enqueueWrite("workoutLog", id, "delete", null);
+            });
+            notify();
+        },
+    };
+
+    /** Saved routines settings. One row per user: `userId` is the key and the outbox entity id. */
+    const routineSettings = {
+        get: readRoutineSettings,
+        async save(settings: RoutineSettingsWithUser): Promise<void> {
+            await db.transaction("rw", [db.routineSettings, db.outbox], async () => {
+                await db.routineSettings.put(settings);
+                await enqueueWrite("routineSettings", settings.userId, "upsert", settings);
             });
             notify();
         },
@@ -480,6 +519,7 @@ export function createLocalRepositories(
                 db.workoutLogs,
                 db.dayOverrides,
                 db.profiles,
+                db.routineSettings,
                 db.outbox,
             ];
             return db.transaction("rw", tables, async () => {
@@ -490,7 +530,7 @@ export function createLocalRepositories(
                 const pendingDays = new Set(
                     (await db.routines.bulkGet([...pendingRoutines]))
                         .filter((r): r is IRoutineTemplate => r !== undefined)
-                        .map((r) => r.dayName)
+                        .map((r) => `${slotOf(r)}:${r.dayName}`)
                 );
                 const pendingCustom = pending("customExercise");
                 const pendingLogs = pending("workoutLog");
@@ -517,7 +557,9 @@ export function createLocalRepositories(
                 };
 
                 await putChanged(
-                    data.routines.put.filter((r) => !pendingRoutines.has(r.id) && !pendingDays.has(r.dayName)),
+                    data.routines.put.filter(
+                        (r) => !pendingRoutines.has(r.id) && !pendingDays.has(`${slotOf(r)}:${r.dayName}`)
+                    ),
                     (r) => db.routines.get(r.id),
                     (r) => db.routines.put(r)
                 );
@@ -536,6 +578,14 @@ export function createLocalRepositories(
                     (o) => db.dayOverrides.get([o.userId, o.date]),
                     (o) => db.dayOverrides.put(o)
                 );
+                const settings = data.routineSettings;
+                if (settings && !pending("routineSettings").has(settings.userId)) {
+                    await putChanged(
+                        [settings],
+                        (x) => db.routineSettings.get(x.userId),
+                        (x) => db.routineSettings.put(x)
+                    );
+                }
                 if (data.profile && !pending("profile").has(data.profile.userId)) {
                     await putChanged(
                         [data.profile],
@@ -576,6 +626,7 @@ export function createLocalRepositories(
                 db.outbox,
                 db.profiles,
                 db.dayOverrides,
+                db.routineSettings,
             ];
             await db.transaction("rw", all, async () => {
                 await Promise.all(all.map((t) => t.clear()));
@@ -585,6 +636,7 @@ export function createLocalRepositories(
 
     return {
         routines,
+        routineSettings,
         customExercises,
         workoutLogs,
         profiles,
