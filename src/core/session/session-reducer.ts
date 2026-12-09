@@ -11,7 +11,15 @@ import type {
 export type SessionAction =
     | { type: "completeSetAsPlanned"; exerciseKey: string; setNumber: number }
     | { type: "completeAllAsPlanned"; exerciseKey: string }
-    | { type: "logSet"; exerciseKey: string; setNumber: number; reps: number; weight: number }
+    | {
+          type: "logSet";
+          exerciseKey: string;
+          setNumber: number;
+          reps: number;
+          weight: number;
+          /** The set was taken to muscular failure. */
+          toFailure?: boolean;
+      }
     | { type: "clearSet"; exerciseKey: string; setNumber: number }
     | { type: "skipExercise"; exerciseKey: string }
     | {
@@ -221,7 +229,11 @@ function reduceOnExistingExercise(
             if (!isValidInput(action.reps, action.weight)) {
                 return reject(state, "invalid-input");
             }
-            const logged: LoggedSet = { reps: action.reps, weight: action.weight };
+            const logged: LoggedSet = {
+                reps: action.reps,
+                weight: action.weight,
+                ...(action.toFailure ? { toFailure: true } : {}),
+            };
             const existing = exercise.sets.find((s) => s.setNumber === action.setNumber);
             if (existing) {
                 return accept(

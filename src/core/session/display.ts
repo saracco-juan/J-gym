@@ -3,6 +3,7 @@
  * User-facing strings are Spanish; no framework imports.
  */
 
+import type { ISetPlan } from "../domain/exercises";
 import type { ExerciseLogStatus } from "../domain/log-status";
 import { deriveExerciseStatus } from "./derive-exercise-status";
 import type { SessionExercise, SessionState } from "./types";
@@ -40,21 +41,43 @@ export function formatSetTarget(reps: number, weight: number, isBodyweight: bool
     return formatSetValue(reps, weight, isBodyweight);
 }
 
-/** Exercise scheme from the first planned set, e.g. "4×8 · 20kg" or "3×8" without a target weight. */
-export function formatExerciseScheme(exercise: SessionExercise): string {
-    const planned = exercise.sets.filter((s) => s.planned);
-    if (planned.length === 0) return "Sin series";
-    const first = planned[0];
-    if (first.targetReps <= 0 && first.targetWeight <= 0) return "Sin objetivo";
-    if (!exercise.isBodyweight && first.targetWeight <= 0) {
-        return `${planned.length}×${first.targetReps}`;
+/** Sets and reps of a plan: "4×8", or "3×(12/10/8)" when the reps vary per set. */
+export function formatPlanReps(sets: readonly ISetPlan[]): string {
+    const reps = sets.map((s) => s.targetReps);
+    const same = reps.every((r) => r === reps[0]);
+    return `${sets.length}×${same ? reps[0] : `(${reps.join("/")})`}`;
+}
+
+/** "20kg", or "20→30kg" (first to last set) when the weight varies per set. */
+function formatPlanLoad(sets: readonly ISetPlan[], isBodyweight: boolean): string {
+    const weights = sets.map((s) => s.targetWeight);
+    const first = weights[0];
+    const last = weights[weights.length - 1];
+    if (weights.every((w) => w === first)) {
+        if (!isBodyweight) return formatLoad(first, false);
+        return first > 0 ? `${formatLoad(first, true)} lastre` : "peso corporal";
     }
-    const load = exercise.isBodyweight
-        ? first.targetWeight > 0
-            ? `${formatLoad(first.targetWeight, true)} lastre`
-            : "peso corporal"
-        : formatLoad(first.targetWeight, false);
-    return `${planned.length}×${first.targetReps} · ${load}`;
+    const range = `${formatWeight(first)}→${formatWeight(last)}kg`;
+    return isBodyweight ? `+${range} lastre` : range;
+}
+
+/**
+ * Plan of an exercise, e.g. "4×8 · 20kg", "3×(12/10/8) · 20→30kg", or "3×8"
+ * for a weighted lift without a target weight yet.
+ */
+export function formatPlanScheme(sets: readonly ISetPlan[], isBodyweight: boolean): string {
+    if (sets.length === 0) return "Sin series";
+    if (sets.every((s) => s.targetReps <= 0 && s.targetWeight <= 0)) return "Sin objetivo";
+    if (!isBodyweight && sets.every((s) => s.targetWeight <= 0)) return formatPlanReps(sets);
+    return `${formatPlanReps(sets)} · ${formatPlanLoad(sets, isBodyweight)}`;
+}
+
+/** Scheme of the planned sets of a session exercise (see `formatPlanScheme`). */
+export function formatExerciseScheme(exercise: SessionExercise): string {
+    return formatPlanScheme(
+        exercise.sets.filter((s) => s.planned),
+        exercise.isBodyweight
+    );
 }
 
 const STATUS_LABELS: Record<ExerciseLogStatus, StatusLabel> = {

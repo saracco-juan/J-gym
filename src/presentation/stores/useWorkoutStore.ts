@@ -26,6 +26,7 @@ import {
     type SessionEvaluation,
     type SessionRejection,
     type SessionState,
+    type WeightOverrides,
 } from "@/core/session";
 import { StandardHypertrophyStrategy } from "@/core/strategies";
 import type { ActiveSessionMeta } from "@/infrastructure/local/db";
@@ -44,7 +45,7 @@ interface WorkoutState {
     evaluation: SessionEvaluation | null;
     /** Planned exercise keys waiting for a manually typed weight. */
     pendingWeightUpdates: string[];
-    weightOverrides: Record<string, number>;
+    weightOverrides: WeightOverrides;
     isWeightModalOpen: boolean;
     /** True while the finish is being committed: stops session persistence. */
     isFinalizing: boolean;
@@ -56,7 +57,8 @@ interface WorkoutActions {
     restoreWorkout: (userId: string) => Promise<boolean>;
     dispatch: (action: SessionAction) => SessionRejection | null;
     finishWorkout: () => void;
-    confirmNewWeight: (exerciseKey: string, manualWeight: number) => void;
+    /** One weight for every set, or one per set (in set order). */
+    confirmNewWeight: (exerciseKey: string, manualWeights: readonly number[]) => void;
     setFinalizing: (value: boolean) => void;
     resetStore: () => void;
 }
@@ -145,11 +147,11 @@ export const useWorkoutStore = create<WorkoutState & WorkoutActions>()((set, get
         });
     },
 
-    confirmNewWeight: (exerciseKey, manualWeight) => {
+    confirmNewWeight: (exerciseKey, manualWeights) => {
         const { pendingWeightUpdates, weightOverrides } = get();
         const remaining = pendingWeightUpdates.filter((k) => k !== exerciseKey);
         set({
-            weightOverrides: { ...weightOverrides, [exerciseKey]: manualWeight },
+            weightOverrides: { ...weightOverrides, [exerciseKey]: [...manualWeights] },
             pendingWeightUpdates: remaining,
             isWeightModalOpen: remaining.length > 0,
         });

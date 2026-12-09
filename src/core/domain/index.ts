@@ -7,3 +7,4 @@ export type {
 } from "./workout-log";
 export type { ExerciseLogStatus } from "./log-status";
 export type { IProfile } from "./profile";
+export { describePlanLoad, describePlanScheme, isUniformPlan } from "./set-plan";

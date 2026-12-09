@@ -65,6 +65,28 @@ describe("buildExerciseHistory", () => {
         expect(session.bestReps).toBe(8);
     });
 
+    it("keeps every logged set of the session, in order", () => {
+        const [session] = buildExerciseHistory(
+            [log("2026-01-01", [exercise([[12, 20], [10, 25], [8, 30]], { status: "completed" })])],
+            "bench-press"
+        );
+        expect(session.sets).toEqual([
+            { setNumber: 1, actualReps: 12, actualWeight: 20 },
+            { setNumber: 2, actualReps: 10, actualWeight: 25 },
+            { setNumber: 3, actualReps: 8, actualWeight: 30 },
+        ]);
+    });
+
+    it("counts the sets taken to failure", () => {
+        const base = exercise([[10, 50], [8, 50]], { status: "completed" });
+        const withFailure = {
+            ...base,
+            sets: base.sets.map((s, i) => (i === 1 ? { ...s, toFailure: true } : s)),
+        };
+        const [session] = buildExerciseHistory([log("2026-01-01", [withFailure])], "bench-press");
+        expect(session.failureSets).toBe(1);
+    });
+
     it("sums reps times weight as the session volume", () => {
         const [session] = buildExerciseHistory(
             [
@@ -120,7 +142,7 @@ describe("buildExerciseHistory", () => {
             [log("2026-01-01", [exercise([], { status: "skipped" })])],
             "bench-press"
         );
-        expect(session).toMatchObject({ bestWeight: 0, bestReps: 0, volume: 0, status: "skipped" });
+        expect(session).toMatchObject({ bestWeight: 0, bestReps: 0, volume: 0, status: "skipped", failureSets: 0, sets: [] });
     });
 
     it("ignores other exercises and other logs without the exercise", () => {
@@ -194,17 +216,17 @@ describe("exerciseHistoryKey", () => {
 describe("findPersonalRecord", () => {
     it("returns the heaviest session with its reps, the earliest one on a tie", () => {
         const record = findPersonalRecord([
-            { date: "2026-01-01", logId: "a", bestWeight: 60, bestReps: 5, volume: 300, status: "completed" },
-            { date: "2026-01-08", logId: "b", bestWeight: 80, bestReps: 3, volume: 240, status: "completed" },
-            { date: "2026-01-15", logId: "c", bestWeight: 80, bestReps: 6, volume: 480, status: "completed" },
+            { date: "2026-01-01", logId: "a", bestWeight: 60, bestReps: 5, volume: 300, status: "completed", failureSets: 0, sets: [] },
+            { date: "2026-01-08", logId: "b", bestWeight: 80, bestReps: 3, volume: 240, status: "completed", failureSets: 0, sets: [] },
+            { date: "2026-01-15", logId: "c", bestWeight: 80, bestReps: 6, volume: 480, status: "completed", failureSets: 0, sets: [] },
         ]);
         expect(record).toEqual({ weight: 80, reps: 3, date: "2026-01-08" });
     });
 
     it("falls back to the most reps when nothing was ever weighted", () => {
         const record = findPersonalRecord([
-            { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 8, volume: 0, status: "completed" },
-            { date: "2026-01-08", logId: "b", bestWeight: 0, bestReps: 12, volume: 0, status: "completed" },
+            { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 8, volume: 0, status: "completed", failureSets: 0, sets: [] },
+            { date: "2026-01-08", logId: "b", bestWeight: 0, bestReps: 12, volume: 0, status: "completed", failureSets: 0, sets: [] },
         ]);
         expect(record).toEqual({ weight: 0, reps: 12, date: "2026-01-08" });
     });
@@ -213,7 +235,7 @@ describe("findPersonalRecord", () => {
         expect(findPersonalRecord([])).toBeNull();
         expect(
             findPersonalRecord([
-                { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 0, volume: 0, status: "skipped" },
+                { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 0, volume: 0, status: "skipped", failureSets: 0, sets: [] },
             ])
         ).toBeNull();
     });
@@ -222,9 +244,9 @@ describe("findPersonalRecord", () => {
 describe("buildProgressSeries", () => {
     it("plots the best weight of each session that logged a weight", () => {
         const series = buildProgressSeries([
-            { date: "2026-01-01", logId: "a", bestWeight: 60, bestReps: 5, volume: 300, status: "completed" },
-            { date: "2026-01-04", logId: "b", bestWeight: 0, bestReps: 0, volume: 0, status: "skipped" },
-            { date: "2026-01-08", logId: "c", bestWeight: 62.5, bestReps: 5, volume: 312.5, status: "failed" },
+            { date: "2026-01-01", logId: "a", bestWeight: 60, bestReps: 5, volume: 300, status: "completed", failureSets: 0, sets: [] },
+            { date: "2026-01-04", logId: "b", bestWeight: 0, bestReps: 0, volume: 0, status: "skipped", failureSets: 0, sets: [] },
+            { date: "2026-01-08", logId: "c", bestWeight: 62.5, bestReps: 5, volume: 312.5, status: "failed", failureSets: 0, sets: [] },
         ]);
         expect(series).toEqual({
             metric: "weight",
@@ -237,8 +259,8 @@ describe("buildProgressSeries", () => {
 
     it("plots the best reps when the exercise never carried weight", () => {
         const series = buildProgressSeries([
-            { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 8, volume: 0, status: "completed" },
-            { date: "2026-01-08", logId: "b", bestWeight: 0, bestReps: 10, volume: 0, status: "completed" },
+            { date: "2026-01-01", logId: "a", bestWeight: 0, bestReps: 8, volume: 0, status: "completed", failureSets: 0, sets: [] },
+            { date: "2026-01-08", logId: "b", bestWeight: 0, bestReps: 10, volume: 0, status: "completed", failureSets: 0, sets: [] },
         ]);
         expect(series).toEqual({
             metric: "reps",

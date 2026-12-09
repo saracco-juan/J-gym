@@ -10,6 +10,8 @@ import type { ExerciseRef } from "../catalog/types";
 export interface LoggedSet {
     reps: number;
     weight: number;
+    /** True when the set was taken to muscular failure. Absent otherwise. */
+    toFailure?: boolean;
 }
 
 export interface SessionSet {

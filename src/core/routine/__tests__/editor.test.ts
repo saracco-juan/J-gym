@@ -2,13 +2,17 @@ import type { IRoutineTemplate } from "../../domain";
 import {
     addDay,
     addExercise,
+    addSetRow,
     availableWeekdays,
     draftFromTemplates,
     moveExercise,
     planRoutineSave,
     removeDay,
     removeExercise,
+    removeSetRow,
+    setPerSet,
     updateExercise,
+    updateSetRow,
     validateDraft,
     weekdayLabel,
     type DraftDay,
@@ -147,6 +151,8 @@ describe("exercise operations", () => {
             sets: "3",
             reps: "10",
             weight: "",
+            perSet: false,
+            rows: [],
         });
     });
 
@@ -386,3 +392,105 @@ describe("planRoutineSave", () => {
         expect(result.upserts[0].exercises[0].ref).toEqual({ source: "catalog", id: "bench-press" });
     });
 });
+
+describe("per-set targets", () => {
+    const pyramid: IRoutineTemplate["exercises"][number] = {
+        exercise: { id: "ex-bench", name: "Press banca" },
+        ref: { source: "catalog", id: "bench-press" },
+        sets: [
+            { setNumber: 1, targetReps: 12, targetWeight: 20 },
+            { setNumber: 2, targetReps: 10, targetWeight: 25 },
+            { setNumber: 3, targetReps: 8, targetWeight: 30 },
+        ],
+    };
+    const pyramidDay = template("r-mon", "lunes", [pyramid, row]);
+    const ex = (days: DraftDay[], i = 0) => days[0].exercises[i];
+
+    it("opens a stored pyramid in per-set mode with one row per set", () => {
+        const draft = draftFromTemplates([pyramidDay]);
+        expect(ex(draft)).toMatchObject({
+            perSet: true,
+            rows: [
+                { reps: "12", weight: "20" },
+                { reps: "10", weight: "25" },
+                { reps: "8", weight: "30" },
+            ],
+        });
+        expect(ex(draft, 1)).toMatchObject({ perSet: false, rows: [] });
+    });
+
+    it("switches to per-set mode copying the uniform values to every set", () => {
+        const draft = setPerSet(draftFromTemplates([monday]), "r-mon", "ex-bench", true);
+        expect(ex(draft)).toMatchObject({
+            perSet: true,
+            rows: [
+                { reps: "8", weight: "60" },
+                { reps: "8", weight: "60" },
+                { reps: "8", weight: "60" },
+            ],
+        });
+    });
+
+    it("switches back to uniform mode from the first set, keeping the set count", () => {
+        const draft = setPerSet(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench", false);
+        expect(ex(draft)).toMatchObject({ perSet: false, rows: [], sets: "3", reps: "12", weight: "20" });
+    });
+
+    it("adds a set copying the last one, up to the maximum", () => {
+        const draft = addSetRow(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench");
+        expect(ex(draft).rows).toHaveLength(4);
+        expect(ex(draft).rows[3]).toEqual({ reps: "8", weight: "30" });
+
+        let full = draftFromTemplates([pyramidDay]);
+        for (let i = 0; i < 20; i++) full = addSetRow(full, "r-mon", "ex-bench");
+        expect(ex(full).rows).toHaveLength(10);
+    });
+
+    it("removes a set but never the last one", () => {
+        let draft = removeSetRow(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench", 1);
+        expect(ex(draft).rows.map((r) => r.weight)).toEqual(["20", "30"]);
+        draft = removeSetRow(draft, "r-mon", "ex-bench", 0);
+        draft = removeSetRow(draft, "r-mon", "ex-bench", 0);
+        expect(ex(draft).rows).toHaveLength(1);
+    });
+
+    it("updates one set row", () => {
+        const draft = updateSetRow(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench", 2, { weight: "32,5" });
+        expect(ex(draft).rows[2]).toEqual({ reps: "8", weight: "32,5" });
+        expect(ex(draft).rows[1]).toEqual({ reps: "10", weight: "25" });
+    });
+
+    it("validates every set row, naming the set", () => {
+        let draft = updateSetRow(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench", 1, { reps: "0" });
+        draft = updateSetRow(draft, "r-mon", "ex-bench", 2, { weight: "abc" });
+        const issues = validateDraft(draft);
+        expect(issues.map((i) => [i.field, i.setIndex])).toEqual([
+            ["reps", 1],
+            ["weight", 2],
+        ]);
+        expect(issues[0].message.startsWith("Serie 2:")).toBe(true);
+    });
+
+    it("plans nothing for an untouched pyramid", () => {
+        const result = planRoutineSave({ userId: "u1", original: [pyramidDay], draft: draftFromTemplates([pyramidDay]) });
+        expect(result).toEqual({ upserts: [], deletes: [] });
+    });
+
+    it("saves one target per set row", () => {
+        const draft = updateSetRow(draftFromTemplates([pyramidDay]), "r-mon", "ex-bench", 2, { weight: "32,5" });
+        const [saved] = planRoutineSave({ userId: "u1", original: [pyramidDay], draft }).upserts;
+        expect(saved.exercises[0].sets).toEqual([
+            { setNumber: 1, targetReps: 12, targetWeight: 20 },
+            { setNumber: 2, targetReps: 10, targetWeight: 25 },
+            { setNumber: 3, targetReps: 8, targetWeight: 32.5 },
+        ]);
+    });
+
+    it("saves a uniform exercise turned into a pyramid", () => {
+        let draft = setPerSet(draftFromTemplates([monday]), "r-mon", "ex-bench", true);
+        draft = updateSetRow(draft, "r-mon", "ex-bench", 2, { weight: "70" });
+        const [saved] = planRoutineSave({ userId: "u1", original: [monday], draft }).upserts;
+        expect(saved.exercises[0].sets.map((s) => s.targetWeight)).toEqual([60, 60, 70]);
+    });
+});
+

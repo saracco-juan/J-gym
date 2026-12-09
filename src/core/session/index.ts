@@ -12,13 +12,15 @@ export { reduceSession, sessionReducer } from "./session-reducer";
 export type { SessionAction, SessionReduction, SessionRejection } from "./session-reducer";
 export { evaluateSession } from "./evaluate-session";
 export type { SessionEvaluation } from "./evaluate-session";
-export { finalizeSession, pendingWeightKeys } from "./finalize-session";
-export type { FinalizeInput, FinalizeResult } from "./finalize-session";
+export { finalizeSession, pendingWeightKeys, weightPrompt } from "./finalize-session";
+export type { FinalizeInput, FinalizeResult, WeightOverrides, WeightPrompt } from "./finalize-session";
 export {
     countUnloggedExercises,
     exerciseCardStatus,
     exerciseStatusLabel,
     formatExerciseScheme,
+    formatPlanReps,
+    formatPlanScheme,
     formatSetTarget,
     formatSetValue,
     formatWeight,

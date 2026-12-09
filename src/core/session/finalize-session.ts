@@ -24,11 +24,17 @@ export interface FinalizeInput {
     date: string;
     completedAtIso: string;
     strategy: IOverloadStrategy;
-    /** Manual new weights by planned exercise key. */
-    weightOverrides: Readonly<Record<string, number>>;
+    /**
+     * Manual new weights by planned exercise key: one weight for every set,
+     * or one per set (in set order) when the plan varies per set.
+     */
+    weightOverrides: Readonly<WeightOverrides>;
     /** Personal bests before this session, keyed like `detectPersonalRecords`. */
     previousBests: ReadonlyMap<string, number>;
 }
+
+/** Typed new weights by planned exercise key (see `FinalizeInput.weightOverrides`). */
+export type WeightOverrides = Record<string, readonly number[]>;
 
 export interface FinalizeResult {
     log: IWorkoutLog;
@@ -44,16 +50,42 @@ export function pendingWeightKeys(evaluation: SessionEvaluation): string[] {
         .map(([key]) => key);
 }
 
+export interface WeightPrompt {
+    /** True when each set needs its own weight (the plan varied per set). */
+    perSet: boolean;
+    /** Sets of the next scheme, in order. */
+    setNumbers: number[];
+}
+
+/**
+ * What the user must type for an `increase_weight` suggestion: one weight
+ * when every set carried the same weight, else one per set. The current
+ * weights are never offered as values: the inputs start empty.
+ */
+export function weightPrompt(suggestion: IOverloadSuggestion): WeightPrompt {
+    const weights = suggestion.nextSets.map((s) => s.targetWeight);
+    return {
+        perSet: weights.some((w) => w !== weights[0]),
+        setNumbers: suggestion.nextSets.map((s) => s.setNumber),
+    };
+}
+
 function applySuggestion(
     exercise: IRoutineExercise,
     suggestion: IOverloadSuggestion,
-    manualWeight: number | undefined
+    manualWeights: readonly number[] | undefined
 ): IRoutineExercise {
     if (suggestion.type === "increase_weight") {
-        if (manualWeight === undefined) return exercise;
+        const count = suggestion.nextSets.length;
+        if (!manualWeights || (manualWeights.length !== 1 && manualWeights.length !== count)) {
+            return exercise;
+        }
         return {
             ...exercise,
-            sets: suggestion.nextSets.map((s) => ({ ...s, targetWeight: manualWeight })),
+            sets: suggestion.nextSets.map((s, i) => ({
+                ...s,
+                targetWeight: manualWeights.length === 1 ? manualWeights[0] : manualWeights[i],
+            })),
         };
     }
     return { ...exercise, sets: suggestion.nextSets.map((s) => ({ ...s })) };

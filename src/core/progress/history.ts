@@ -9,7 +9,7 @@
 
 import { resolveLegacyExerciseName } from "../catalog";
 import type { ExerciseRef } from "../catalog/types";
-import type { IExercise } from "../domain/exercises";
+import type { IExercise, ISetResult } from "../domain/exercises";
 import type { ExerciseLogStatus } from "../domain/log-status";
 import type { IWorkoutExercise, IWorkoutLog } from "../domain/workout-log";
 import { exerciseKey } from "../use-cases/detect-personal-records";
@@ -26,6 +26,10 @@ export interface ExerciseSession {
     bestReps: number;
     /** Sum of reps x weight over every set. */
     volume: number;
+    /** Sets marked as taken to muscular failure. */
+    failureSets: number;
+    /** Every logged set of the session, in log order. */
+    sets: ISetResult[];
     /** Null for legacy entries that carry no status. */
     status: ExerciseLogStatus | null;
 }
@@ -89,6 +93,8 @@ function summarize(log: IWorkoutLog, entries: IWorkoutExercise[]): ExerciseSessi
         bestWeight,
         bestReps,
         volume: sets.reduce((sum, s) => sum + s.actualReps * s.actualWeight, 0),
+        failureSets: sets.filter((s) => s.toFailure).length,
+        sets: sets.map((s) => ({ ...s })),
         status: entries.reduce<ExerciseLogStatus | null>((acc, e) => mergeStatus(acc, e.status), null),
     };
 }
@@ -140,4 +146,36 @@ export function buildProgressSeries(sessions: readonly ExerciseSession[]): Progr
         .map((s) => ({ date: s.date, value: repsOnly ? s.bestReps : s.bestWeight }))
         .filter((p) => p.value > 0);
     return { metric, points };
+}
+
+/**
+ * Sets of the latest session of the exercise strictly before `beforeDate`
+ * (YYYY-MM-DD), skipping sessions where it had no logged set. Lets the
+ * workout show "last time" next to each set. Empty when there is none.
+ */
+export function findPreviousSets(
+    logs: readonly IWorkoutLog[],
+    key: string,
+    beforeDate: string
+): ISetResult[] {
+    const earlier = chronological(logs).filter((log) => log.date < beforeDate);
+    for (let i = earlier.length - 1; i >= 0; i--) {
+        const found = earlier[i].exercises.find((e) => matchesKey(e, key) && e.sets.length > 0);
+        if (found) return found.sets.map((s) => ({ ...s }));
+    }
+    return [];
+}
+
+/**
+ * True when a set clearly improves on the previous one: more reps at the
+ * same or higher weight, or more weight with at least the same reps.
+ */
+export function beatsPreviousSet(
+    today: { reps: number; weight: number },
+    previous: { reps: number; weight: number }
+): boolean {
+    return (
+        (today.reps > previous.reps && today.weight >= previous.weight) ||
+        (today.weight > previous.weight && today.reps >= previous.reps)
+    );
 }
