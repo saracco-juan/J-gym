@@ -20,9 +20,10 @@ The UI is in Spanish.
 - **Onboarding:** pick your training days, start from a default routine or build your own.
 - **Weekly calendar** with the routine of the day and a motivational quote on rest days.
 - **Swap days this week** (`/routine`, "Esta semana"): trade the routines of two days of the current week, for example Legs on Monday and Cardio on Tuesday, or move a routine to a rest day (Tuesday's routine done on Friday). Two rest days cannot be swapped. Only days from today on, with no workout logged, can be swapped, and not today while a workout is in progress. Next week goes back to the normal routine on its own. The streak and the "full week" achievements follow the swap: they read the routine each date showed. Swaps are kept after their week and sync to Supabase (`day_overrides`, migration `0007`), so every device computes the same stats.
-- **Workout session:** log reps and weight per set, then finish to save an immutable log.
+- **Workout session:** log reps and weight per set, mark the sets you took to failure ("Llegué al fallo"), then finish to save an immutable log. Each set shows the same set of your last session ("Anterior") and marks the ones you beat.
+- **Per-set targets** (`/routine`, "Por serie"): a different reps and weight target for each set, for pyramids such as 12/10/8 at 20/25/30kg.
 - **Personal records** detected when a session beats your previous best weight.
-- **Progressive overload engine** updates the next session's scheme from your performance.
+- **Progressive overload engine** updates the next session's scheme from your performance, set by set. When it is time to go heavier it asks you for the new weight (one per set for pyramids); it never picks one.
 - **Installable PWA that works offline:** after one online visit the app opens and navigates (dashboard, workout, onboarding) with no signal. Data is stored on the device first and syncs automatically when the connection returns. Screens never opened online show a "Sin conexión" page.
 
 ### Overload rule (Standard Hypertrophy)

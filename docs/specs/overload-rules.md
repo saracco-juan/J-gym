@@ -9,6 +9,12 @@ El algoritmo evalúa el rendimiento del usuario contra el objetivo planeado y ge
 * **Escenario de Evolución:** Si el usuario ya estaba en 4x8 y logra llegar a 4x12, el sistema sugiere aumentar el peso (preguntando cuánto) y reduce una serie (vuelve a 3x10 o 3x8, según la configuración).
 * **Escenario de Fallo:** Si no alcanza las repeticiones mínimas (ej. logra 3x6 cuando debía hacer 3x8), se mantiene el esquema actual para la próxima sesión.
 
+### Objetivos por serie (pirámides)
+El plan puede tener reps y peso distintos en cada serie (ej. 12/10/8 con 20/25/30kg).
+* Cada serie se compara con **sus propias** reps objetivo (por posición). La fase (3x12, 4x8...) se lee de la primera serie.
+* **Éxito:** cada serie conserva su peso; la serie agregada copia el peso de la última serie (un valor que cargó el usuario, nunca calculado).
+* **Evolución:** se pide el peso nuevo de cada serie si el plan variaba, o uno solo si todas tenían el mismo. Los inputs arrancan vacíos.
+
 ## 2. Testing Requerido
 Cualquier modificación a este motor requiere pruebas unitarias en Jest:
 1.  **Happy Path:** Alcanza el límite de reps y evoluciona el esquema.
