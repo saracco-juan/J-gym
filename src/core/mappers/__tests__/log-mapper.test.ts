@@ -150,3 +150,50 @@ describe("logToRow", () => {
         expect(logFromRow(logToRow(log))).toEqual(log);
     });
 });
+
+describe("set failure mark", () => {
+    const withFailure: IWorkoutLog = {
+        id: "l2",
+        userId: "u1",
+        templateId: "t1",
+        date: "2026-01-06",
+        completedAt: null,
+        exercises: [
+            {
+                exercise: { id: "bench-press", name: "Press banca" },
+                ref: { source: "catalog", id: "bench-press" },
+                status: "completed",
+                sets: [
+                    { setNumber: 1, actualReps: 10, actualWeight: 60 },
+                    { setNumber: 2, actualReps: 7, actualWeight: 60, toFailure: true },
+                ],
+            },
+        ],
+    };
+
+    it("writes to_failure only on sets taken to failure", () => {
+        const sets = (logToRow(withFailure).exercises[0] as { sets: unknown[] }).sets;
+        expect(sets).toEqual([
+            { set_number: 1, actual_reps: 10, actual_weight: 60 },
+            { set_number: 2, actual_reps: 7, actual_weight: 60, to_failure: true },
+        ]);
+    });
+
+    it("round-trips through logFromRow", () => {
+        expect(logFromRow(logToRow(withFailure))).toEqual(withFailure);
+    });
+
+    it("ignores a non boolean to_failure", () => {
+        const log = logFromRow({
+            ...legacyRow,
+            exercises: [
+                {
+                    exercise_id: "x",
+                    exercise_name: "X",
+                    sets: [{ set_number: 1, actual_reps: 5, actual_weight: 10, to_failure: "yes" }],
+                },
+            ],
+        });
+        expect(log.exercises[0].sets[0]).toEqual({ setNumber: 1, actualReps: 5, actualWeight: 10 });
+    });
+});

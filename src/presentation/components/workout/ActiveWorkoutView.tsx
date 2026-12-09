@@ -7,7 +7,8 @@
  * - none      -> tries to restore a persisted session, else empty state
  * - session   -> ExerciseCards + finish button
  *
- * PRs come from the local logs, so everything works offline.
+ * PRs, stagnation and the last session of each exercise come from the local
+ * logs, so everything works offline.
  */
 
 import { useState, useEffect } from "react";
@@ -21,10 +22,9 @@ import { historyHref } from "@/presentation/components/history/historyHref";
 import TipsSheet from "./TipsSheet";
 import WeightInputModal from "./WeightInputModal";
 import WorkoutSkeleton from "./WorkoutSkeleton";
+import { useExerciseInsights } from "./useExerciseInsights";
 import { useFinishWorkout } from "./useFinishWorkout";
 import { Barbell, Plus, Trophy } from "@phosphor-icons/react";
-import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
-import { loadPersonalBests, loadStagnantExercises } from "@/infrastructure/local/queries";
 import { getCatalogExercise, type ExerciseRef } from "@/core/catalog";
 import { countUnloggedExercises, type ExerciseDescriptor } from "@/core/session";
 
@@ -38,12 +38,11 @@ function tipsFor(ref: ExerciseRef): readonly string[] | null {
 export default function ActiveWorkoutView() {
     const session = useWorkoutStore((s) => s.session);
     const routine = useWorkoutStore((s) => s.routine);
+    const meta = useWorkoutStore((s) => s.meta);
     const dispatch = useWorkoutStore((s) => s.dispatch);
     const restoreWorkout = useWorkoutStore((s) => s.restoreWorkout);
     const userId = useSyncStore((s) => s.userId);
     const { handleFinish, isSaving, saveError, setSaveError, newPRs } = useFinishWorkout();
-    const [prs, setPrs] = useState<Record<string, number>>({});
-    const [stagnant, setStagnant] = useState<ReadonlySet<string>>(new Set());
     const [isRestoring, setIsRestoring] = useState(true);
     const [confirmingFinish, setConfirmingFinish] = useState(false);
     const [tipsKey, setTipsKey] = useState<string | null>(null);
@@ -71,36 +70,13 @@ export default function ActiveWorkoutView() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userId]);
 
-    // ─── Load PRs from the local logs ─────────────────────────
+    // ─── PRs, stagnation and last session, from the local logs ─
 
-    const hasSession = session !== null;
-    useEffect(() => {
-        if (!hasSession || !userId) return;
-        let cancelled = false;
-        loadPersonalBests(getLocalRepositories(), userId)
-            .then((bests) => {
-                if (!cancelled) setPrs(bests);
-            })
-            .catch(() => { });
-        return () => {
-            cancelled = true;
-        };
-    }, [hasSession, userId]);
-
-    // ─── Stagnant exercises from the local logs ───────────────
-
-    useEffect(() => {
-        if (!hasSession || !userId) return;
-        let cancelled = false;
-        loadStagnantExercises(getLocalRepositories(), userId)
-            .then((keys) => {
-                if (!cancelled) setStagnant(keys);
-            })
-            .catch(() => { });
-        return () => {
-            cancelled = true;
-        };
-    }, [hasSession, userId]);
+    const { prs, stagnant, previousSets } = useExerciseInsights(
+        userId,
+        session ? session.exercises.map((e) => e.ref.id) : null,
+        meta?.date
+    );
 
     // ─── Loading / empty state ────────────────────────────────
 
@@ -210,14 +186,22 @@ export default function ActiveWorkoutView() {
                         replacesName={nameOf(exercise.plannedExerciseId)}
                         personalRecord={prs[exercise.ref.id]}
                         stagnant={stagnant.has(exercise.ref.id)}
+                        previousSets={previousSets[exercise.ref.id]}
                         onCompleteSet={(setNumber) =>
                             dispatch({ type: "completeSetAsPlanned", exerciseKey: exercise.key, setNumber })
                         }
                         onClearSet={(setNumber) =>
                             dispatch({ type: "clearSet", exerciseKey: exercise.key, setNumber })
                         }
-                        onLogSet={(setNumber, reps, weight) =>
-                            dispatch({ type: "logSet", exerciseKey: exercise.key, setNumber, reps, weight })
+                        onLogSet={(setNumber, reps, weight, toFailure) =>
+                            dispatch({
+                                type: "logSet",
+                                exerciseKey: exercise.key,
+                                setNumber,
+                                reps,
+                                weight,
+                                toFailure,
+                            })
                         }
                         onCompleteAll={() =>
                             dispatch({ type: "completeAllAsPlanned", exerciseKey: exercise.key })

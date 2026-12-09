@@ -5,7 +5,7 @@
  */
 
 import { getCatalogExercise } from "@/core/catalog";
-import type { IRoutineExercise, IRoutineTemplate, IWorkoutLog } from "@/core/domain";
+import type { IRoutineExercise, IRoutineTemplate, ISetResult, IWorkoutLog } from "@/core/domain";
 import { resolveDayView, type DayViewAction } from "@/core/dashboard";
 import {
     applySwap,
@@ -17,12 +17,18 @@ import {
     type SwapBlockReason,
     type SwapInput,
 } from "@/core/schedule";
-import { finalizeSession, type FinalizeResult, type SessionState } from "@/core/session";
+import {
+    finalizeSession,
+    type FinalizeResult,
+    type SessionState,
+    type WeightOverrides,
+} from "@/core/session";
 import type { IOverloadStrategy } from "@/core/strategies";
 import {
     buildExerciseHistory,
     buildProgressSeries,
     findPersonalRecord,
+    findPreviousSets,
     findStagnantExercises,
     isStagnantHistory,
     type ExerciseSession,
@@ -148,6 +154,26 @@ export async function loadStagnantExercises(
     return findStagnantExercises(await repos.workoutLogs.listByUser(userId));
 }
 
+/**
+ * Sets of the latest earlier session of each exercise key (before `beforeDate`,
+ * YYYY-MM-DD), so the workout can show "last time" per set. Keys never logged
+ * are left out.
+ */
+export async function loadPreviousSets(
+    repos: LocalRepositories,
+    userId: string,
+    keys: readonly string[],
+    beforeDate: string
+): Promise<Record<string, ISetResult[]>> {
+    const logs = await repos.workoutLogs.listByUser(userId);
+    const result: Record<string, ISetResult[]> = {};
+    for (const key of keys) {
+        const sets = findPreviousSets(logs, key, beforeDate);
+        if (sets.length > 0) result[key] = sets;
+    }
+    return result;
+}
+
 export interface ExerciseHistoryResult {
     name: string;
     isBodyweight: boolean;
@@ -268,7 +294,7 @@ export interface FinishWorkoutInput {
     date: string;
     completedAtIso: string;
     strategy: IOverloadStrategy;
-    weightOverrides: Record<string, number>;
+    weightOverrides: WeightOverrides;
 }
 
 /**

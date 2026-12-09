@@ -2,16 +2,16 @@
 
 /**
  * HistoryContent — body of the exercise history screen: stagnation notice,
- * personal record, chart and session list. Presentational.
+ * personal record, chart and session list (each session opens to show its
+ * real sets). Presentational.
  */
 
 import { ChartLineUp, Trophy } from "@phosphor-icons/react";
-import type { ExerciseSession } from "@/core/progress";
-import { exerciseStatusLabel, formatSetValue, formatWeight } from "@/core/session";
+import { formatWeight } from "@/core/session";
 import type { ExerciseHistoryResult } from "@/infrastructure/local/queries";
 import StagnationNotice from "@/presentation/components/ui/StagnationNotice";
-import ExerciseStatusBadge from "@/presentation/components/workout/ExerciseStatusBadge";
 import ProgressChart from "./ProgressChart";
+import SessionListItem from "./SessionListItem";
 
 function formatDate(date: string): string {
     return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
@@ -20,11 +20,6 @@ function formatDate(date: string): string {
         month: "short",
         year: "numeric",
     });
-}
-
-function bestSetText(session: ExerciseSession, isBodyweight: boolean): string {
-    if (session.bestReps <= 0 && session.bestWeight <= 0) return "Sin series";
-    return formatSetValue(session.bestReps, session.bestWeight, isBodyweight);
 }
 
 export default function HistoryContent({ history }: { history: ExerciseHistoryResult }) {
@@ -100,18 +95,12 @@ export default function HistoryContent({ history }: { history: ExerciseHistoryRe
                 </h2>
                 <ul className="flex flex-col gap-3">
                     {recent.map((session) => (
-                        <li
+                        <SessionListItem
                             key={session.logId}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-surface-border bg-surface-raised px-4 py-3"
-                        >
-                            <div className="min-w-0">
-                                <p className="body-4 text-text-primary">{formatDate(session.date)}</p>
-                                <p className="caption-5 font-mono text-text-muted">
-                                    {bestSetText(session, isBodyweight)}
-                                </p>
-                            </div>
-                            {session.status && <ExerciseStatusBadge status={exerciseStatusLabel(session.status)} />}
-                        </li>
+                            session={session}
+                            isBodyweight={isBodyweight}
+                            dateLabel={formatDate(session.date)}
+                        />
                     ))}
                 </ul>
             </section>

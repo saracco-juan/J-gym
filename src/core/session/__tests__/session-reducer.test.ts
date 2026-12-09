@@ -186,6 +186,38 @@ describe("logSet", () => {
         ]);
     });
 
+    it("marks a set taken to failure", () => {
+        const state = sessionReducer(baseSession(), {
+            type: "logSet",
+            exerciseKey: "bench",
+            setNumber: 3,
+            reps: 6,
+            weight: 60,
+            toFailure: true,
+        });
+        expect(get(state, "bench").sets[2].logged).toEqual({ reps: 6, weight: 60, toFailure: true });
+    });
+
+    it("drops the failure mark when the set is logged again without it", () => {
+        let state = sessionReducer(baseSession(), {
+            type: "logSet",
+            exerciseKey: "bench",
+            setNumber: 1,
+            reps: 6,
+            weight: 60,
+            toFailure: true,
+        });
+        state = sessionReducer(state, {
+            type: "logSet",
+            exerciseKey: "bench",
+            setNumber: 1,
+            reps: 8,
+            weight: 60,
+            toFailure: false,
+        });
+        expect(get(state, "bench").sets[0].logged).toEqual({ reps: 8, weight: 60 });
+    });
+
     it("rejects appending a set that skips numbers", () => {
         const start = baseSession();
         const result = reduceSession(start, {

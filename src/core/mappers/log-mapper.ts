@@ -29,6 +29,7 @@ function setFromRow(raw: unknown): IWorkoutSet {
         setNumber: asNumber(rec.set_number),
         actualReps: asNumber(rec.actual_reps),
         actualWeight: asNumber(rec.actual_weight),
+        ...(rec.to_failure === true ? { toFailure: true } : {}),
     };
 }
 
@@ -87,6 +88,7 @@ function exerciseToRow(ex: IWorkoutExercise): Record<string, unknown> {
             set_number: s.setNumber,
             actual_reps: s.actualReps,
             actual_weight: s.actualWeight,
+            ...(s.toFailure ? { to_failure: true } : {}),
         })),
     };
 }

@@ -15,6 +15,7 @@ import type { IExercise } from "@/core/domain/exercises";
 import type { IRoutineTemplate } from "@/core/domain/routine-template";
 import type { IWorkoutLog } from "@/core/domain/workout-log";
 import { exerciseHistoryKey, isExerciseStagnant } from "@/core/progress";
+import { formatPlanReps, formatPlanScheme, formatWeight } from "@/core/session";
 import { historyHref } from "@/presentation/components/history/historyHref";
 import StagnationNotice from "@/presentation/components/ui/StagnationNotice";
 
@@ -62,10 +63,8 @@ function TemplateSummary({
     return (
         <div className="flex flex-col gap-3">
             {template.exercises.map((re) => {
-                const scheme = re.sets.length > 0
-                    ? `${re.sets.length}×${re.sets[0].targetReps}`
-                    : "—";
-                const weight = re.sets[0]?.targetWeight ?? 0;
+                const scheme = re.sets.length > 0 ? formatPlanReps(re.sets) : "—";
+                const detail = re.sets.length > 0 ? formatPlanScheme(re.sets, false) : "—";
 
                 return (
                     <div
@@ -75,7 +74,7 @@ function TemplateSummary({
                         <div className="flex min-w-0 flex-col gap-0.5">
                             <ExerciseNameLink item={re} />
                             <span className="caption-5 text-text-muted">
-                                {weight > 0 ? `${scheme} · ${weight}kg` : scheme}
+                                {detail}
                             </span>
                             {isExerciseStagnant(stagnant, re) && (
                                 <div className="mt-2">
@@ -128,8 +127,13 @@ function LogSummary({ log, stagnant }: { log: IWorkoutLog; stagnant: ReadonlySet
                                 </span>
                                 <span className="text-text-muted">×</span>
                                 <span className="caption-4 font-mono text-text-primary">
-                                    {s.actualWeight}kg
+                                    {formatWeight(s.actualWeight)}kg
                                 </span>
+                                {s.toFailure && (
+                                    <span className="caption-4 rounded-full bg-warning-soft px-1.5 text-warning-text">
+                                        Fallo
+                                    </span>
+                                )}
                             </div>
                         ))}
                     </div>

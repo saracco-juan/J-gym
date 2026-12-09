@@ -15,16 +15,21 @@ import { useRouter } from "next/navigation";
 import {
     addDay,
     addExercise,
+    addSetRow,
     availableWeekdays,
     draftFromTemplates,
     moveExercise,
     planRoutineSave,
     removeDay,
     removeExercise,
+    removeSetRow,
+    setPerSet,
     updateExercise,
+    updateSetRow,
     validateDraft,
     type DraftDay,
     type DraftIssue,
+    type DraftSetRow,
 } from "@/core/routine";
 import type { ExerciseDescriptor } from "@/core/session";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
@@ -126,6 +131,14 @@ export function useRoutineEditor() {
             exerciseId: string,
             patch: Parameters<typeof updateExercise>[3]
         ) => edit((days) => updateExercise(days, dayId, exerciseId, patch)),
+        setPerSet: (dayId: string, exerciseId: string, perSet: boolean) =>
+            edit((days) => setPerSet(days, dayId, exerciseId, perSet)),
+        addSetRow: (dayId: string, exerciseId: string) =>
+            edit((days) => addSetRow(days, dayId, exerciseId)),
+        removeSetRow: (dayId: string, exerciseId: string, index: number) =>
+            edit((days) => removeSetRow(days, dayId, exerciseId, index)),
+        updateSetRow: (dayId: string, exerciseId: string, index: number, patch: Partial<DraftSetRow>) =>
+            edit((days) => updateSetRow(days, dayId, exerciseId, index, patch)),
         save: async () => {
             if (!stored || !userId) return;
             if (allIssues.length > 0) {

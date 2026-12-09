@@ -8,9 +8,13 @@
  * 1. Éxito:    Cumple reps objetivo → sube sets (3→4), baja reps (12→8), mismo peso.
  * 2. Evolución: Ya en 4 sets y cumple 4x12 → sugiere subir peso, reduce a 3x8.
  * 3. Fallo:    No alcanza reps mínimas → mantiene esquema actual.
+ *
+ * Plans may carry one target per set (pyramids): each set is compared with
+ * its own target reps and keeps its own weight when the scheme changes.
  */
 
 import type { ISetPlan } from "../domain/exercises";
+import { describePlanLoad, describePlanScheme } from "../domain/set-plan";
 import type {
     IOverloadStrategy,
     IPlannedExerciseData,
@@ -50,60 +54,62 @@ export class StandardHypertrophyStrategy implements IOverloadStrategy {
     ): IOverloadSuggestion {
         const { initialSets, maxSets, targetRepsHigh, targetRepsLow } = this.config;
 
-        const plannedSetsCount = planned.sets.length;
-        const targetReps = planned.sets[0]?.targetReps ?? targetRepsHigh;
-        const currentWeight = planned.sets[0]?.targetWeight ?? 0;
+        const plannedSets = planned.sets;
+        const plannedSetsCount = plannedSets.length;
+        // The phase (3x12, 4x8, ...) is read from the first set.
+        const targetReps = plannedSets[0]?.targetReps ?? targetRepsHigh;
+        const scheme = describePlanScheme(plannedSets);
+        const load = describePlanLoad(plannedSets);
 
-        // Verificar si el usuario alcanzó las reps objetivo en TODAS las series
-        const allSetsCompleted = actual.sets.length >= plannedSetsCount
-            && actual.sets
-                .slice(0, plannedSetsCount)
-                .every((set) => set.actualReps >= targetReps);
+        // Every planned set must reach its own target reps (sets compare by position).
+        const allSetsCompleted =
+            actual.sets.length >= plannedSetsCount &&
+            plannedSets.every((plan, i) => actual.sets[i].actualReps >= plan.targetReps);
 
         // --- Escenario de FALLO ---
         if (!allSetsCompleted) {
             return {
                 type: "maintain",
-                nextSets: planned.sets.map((s) => ({ ...s })),
-                message: `No se alcanzaron las repeticiones objetivo. Mantener ${plannedSetsCount}x${targetReps} con ${currentWeight}kg.`,
+                nextSets: plannedSets.map((s) => ({ ...s })),
+                message: `No se alcanzaron las repeticiones objetivo. Mantener ${scheme} con ${load}.`,
             };
         }
 
         // --- Escenario de EVOLUCIÓN ---
         // Ya está en sets máximos Y alcanzó las reps altas → subir peso
         if (plannedSetsCount >= maxSets && targetReps >= targetRepsHigh) {
-            const nextSets: ISetPlan[] = Array.from(
-                { length: initialSets },
-                (_, i) => ({
-                    setNumber: i + 1,
-                    targetReps: targetRepsLow,
-                    targetWeight: currentWeight, // El peso se confirma externamente
-                })
-            );
-
+            // Each set keeps its current weight only as a placeholder: the new
+            // weight of every set is always typed by the user.
+            const nextSets = withReps(plannedSets, initialSets, targetRepsLow);
             return {
                 type: "increase_weight",
                 nextSets,
-                message: `¡Excelente! Completaste ${plannedSetsCount}x${targetReps} con ${currentWeight}kg. Subí el peso y arrancá con ${initialSets}x${targetRepsLow}.`,
+                message: `¡Excelente! Completaste ${scheme} con ${load}. Subí el peso y arrancá con ${initialSets}x${targetRepsLow}.`,
             };
         }
 
         // --- Escenario de ÉXITO ---
         // Cumplió el objetivo → agregar una serie, bajar reps
         const nextSetCount = Math.min(plannedSetsCount + 1, maxSets);
-        const nextSets: ISetPlan[] = Array.from(
-            { length: nextSetCount },
-            (_, i) => ({
-                setNumber: i + 1,
-                targetReps: targetRepsLow,
-                targetWeight: currentWeight,
-            })
-        );
-
+        const nextSets = withReps(plannedSets, nextSetCount, targetRepsLow);
         return {
             type: "progress",
             nextSets,
-            message: `¡Bien! Completaste ${plannedSetsCount}x${targetReps}. Progresá a ${nextSetCount}x${targetRepsLow} con ${currentWeight}kg.`,
+            message: `¡Bien! Completaste ${scheme}. Progresá a ${nextSetCount}x${targetRepsLow} con ${describePlanLoad(nextSets)}.`,
         };
     }
+}
+
+/**
+ * `count` sets with `reps`, each keeping the weight of the planned set at its
+ * position. A set beyond the plan repeats the last planned weight (a value
+ * the user entered, never a computed one).
+ */
+function withReps(planned: readonly ISetPlan[], count: number, reps: number): ISetPlan[] {
+    const lastWeight = planned[planned.length - 1]?.targetWeight ?? 0;
+    return Array.from({ length: count }, (_, i) => ({
+        setNumber: i + 1,
+        targetReps: reps,
+        targetWeight: planned[i]?.targetWeight ?? lastWeight,
+    }));
 }

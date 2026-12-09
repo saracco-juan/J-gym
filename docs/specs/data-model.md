@@ -12,3 +12,8 @@ Es la "plantilla" de la rutina.
 Es el registro inmutable de la sesión.
 - Contiene la fecha exacta, los ejercicios, el peso exacto levantado y las repeticiones exactas logradas por serie.
 - **Uso:** Si el usuario navega a un día pasado en el calendario, ve esta entidad. No afecta la plantilla actual.
+- Cada serie realizada puede llevar `toFailure: true` (JSON `to_failure`) si se llegó al fallo muscular. Se omite cuando no.
+
+## Objetivos por serie
+`RoutineTemplate` guarda un objetivo (reps y peso) por serie. El editor de rutina permite "Igual en todas" o "Por serie".
+

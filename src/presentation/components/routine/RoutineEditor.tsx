@@ -111,6 +111,10 @@ export default function RoutineEditor() {
                             onChange={(patch) => actions.updateExercise(activeDay.id, exercise.id, patch)}
                             onMove={(direction) => actions.moveExercise(activeDay.id, exercise.id, direction)}
                             onRemove={() => actions.removeExercise(activeDay.id, exercise.id)}
+                            onSetPerSet={(perSet) => actions.setPerSet(activeDay.id, exercise.id, perSet)}
+                            onChangeRow={(i, patch) => actions.updateSetRow(activeDay.id, exercise.id, i, patch)}
+                            onAddRow={() => actions.addSetRow(activeDay.id, exercise.id)}
+                            onRemoveRow={(i) => actions.removeSetRow(activeDay.id, exercise.id, i)}
                         />
                     ))}
 
