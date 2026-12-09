@@ -81,20 +81,66 @@ describe("rekeyRoutine", () => {
     });
 });
 
-describe("applyPull", () => {
+describe("applyRefresh", () => {
+    const empty = { put: [], remove: [] };
+    const custom = { id: "c1", userId: "u1", name: "Remo", muscleGroup: "back" as const, isBodyweight: false };
+
     it("stores server data without enqueuing anything or notifying", async () => {
-        await repos.sync.applyPull({
-            routines: [routine],
-            customExercises: [{ id: "c1", userId: "u1", name: "Remo", muscleGroup: "back", isBodyweight: false }],
-            logs: [log],
-            dayOverrides: [{ userId: "u1", date: "2026-01-09", dayName: "lunes" }],
+        const changed = await repos.sync.applyRefresh({
+            userId: "u1",
+            routines: { put: [routine], remove: [] },
+            customExercises: { put: [custom], remove: [] },
+            logs: { put: [log], remove: [] },
+            dayOverrides: { put: [{ userId: "u1", date: "2026-01-09", dayName: "lunes" }], removeDates: [] },
+            profile: null,
         });
+        expect(changed).toBe(true);
         expect(await repos.dayOverrides.listByUser("u1")).toHaveLength(1);
         expect(await repos.routines.listByUser("u1")).toHaveLength(1);
         expect(await repos.customExercises.listByUser("u1")).toHaveLength(1);
         expect(await repos.workoutLogs.listByUser("u1")).toHaveLength(1);
         expect(await repos.outbox.list()).toHaveLength(0);
         expect(writes).toBe(0);
+    });
+
+    it("removes deleted items and reports unchanged data as no change", async () => {
+        const data = {
+            userId: "u1",
+            routines: { put: [routine], remove: [] },
+            customExercises: empty,
+            logs: { put: [log], remove: [] },
+            dayOverrides: { put: [], removeDates: [] },
+            profile: null,
+        };
+        await repos.sync.applyRefresh(data);
+        expect(await repos.sync.applyRefresh(data)).toBe(false);
+
+        expect(
+            await repos.sync.applyRefresh({ ...data, routines: empty, logs: { put: [], remove: ["l1"] } })
+        ).toBe(true);
+        expect(await repos.workoutLogs.listByUser("u1")).toHaveLength(0);
+    });
+});
+
+describe("applyRefresh with writes made meanwhile", () => {
+    it("leaves alone items that got a pending write after the refresh was planned", async () => {
+        const updated = { ...routine, exercises: [] as IRoutineTemplate["exercises"] };
+        await repos.routines.save(updated);
+        await repos.workoutLogs.save(log);
+
+        const changed = await repos.sync.applyRefresh({
+            userId: "u1",
+            routines: { put: [{ ...routine, id: "srv-lunes" }], remove: ["local-1"] },
+            customExercises: { put: [], remove: [] },
+            logs: { put: [], remove: ["l1"] },
+            dayOverrides: { put: [], removeDates: [] },
+            profile: null,
+        });
+
+        expect(changed).toBe(false);
+        // The pending routine keeps its weekday: no server routine is put next to it.
+        expect((await repos.routines.listByUser("u1")).map((r) => r.id)).toEqual(["local-1"]);
+        expect(await repos.workoutLogs.get("l1")).toBeDefined();
     });
 });
 

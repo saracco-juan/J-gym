@@ -23,10 +23,15 @@ export interface SyncTransport {
     fetchRoutines(userId: string): Promise<unknown[]>;
     /** Raw live (`deleted_at is null`) `custom_exercises` rows of the user. */
     fetchCustomExercises(userId: string): Promise<unknown[]>;
-    /** Raw `workout_logs` rows with `date >= sinceDate` (YYYY-MM-DD). */
-    fetchLogsSince(userId: string, sinceDate: string): Promise<unknown[]>;
-    /** Raw `day_overrides` rows of the user with `date >= sinceDate` (YYYY-MM-DD). */
-    fetchDayOverridesSince(userId: string, sinceDate: string): Promise<unknown[]>;
+    /** Ids of every `workout_logs` row of the user (to detect server deletes). */
+    fetchLogIds(userId: string): Promise<string[]>;
+    /**
+     * Raw `workout_logs` rows with `updated_at >= since` (ISO timestamp), or
+     * every row when `since` is null.
+     */
+    fetchLogsUpdatedSince(userId: string, since: string | null): Promise<unknown[]>;
+    /** Raw `day_overrides` rows of the user. */
+    fetchDayOverrides(userId: string): Promise<unknown[]>;
     /** Raw `profiles` row of the user, or null when there is none. */
     fetchProfile(userId: string): Promise<unknown | null>;
 }

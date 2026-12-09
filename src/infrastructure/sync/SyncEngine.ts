@@ -1,10 +1,12 @@
 /**
- * SyncEngine: flushes the local outbox to the server. The phone (IndexedDB)
- * is the source of truth; the server is a backup. Single device, last write
- * wins, so every send is an idempotent upsert keyed by the client UUID.
+ * SyncEngine: the server is the source of truth. A flush first sends the
+ * local outbox (writes made on this device, e.g. a workout finished offline)
+ * and then refreshes the device from the server, so changes made on another
+ * device show up. Every send is an idempotent upsert keyed by the client UUID.
  *
- * Triggers: start, `online`, `visibilitychange` to visible, and shortly
- * after a local write (debounced). Flushes are single-flight.
+ * Triggers: start, `online`, `visibilitychange` to visible (these force a
+ * refresh), and shortly after a local write (debounced; refreshes only when
+ * the last one is older than `refreshIntervalMs`). Flushes are single-flight.
  *
  * What to do with entries and errors is decided by pure functions in
  * `@/core/sync`; this class only does the I/O around them.
@@ -14,8 +16,10 @@
  *   not burned while the user cannot authenticate).
  * - network / offline -> "offline": same, nothing is burned.
  * - routine unique violation -> reconcile ids with the server and retry.
- * - anything else -> exponential backoff via `fail` (jitter from the
- *   injected `random`, which is Math.random at the app edge).
+ * - anything else (server errors, permission refusals) -> exponential backoff
+ *   via `fail` (jitter from the injected `random`, Math.random at the app
+ *   edge). The state then is "error" with `lastError`, so the UI can say why
+ *   and offer `retryNow`.
  */
 
 import {
@@ -38,6 +42,15 @@ export interface SyncState {
     status: SyncStatus;
     pendingCount: number;
     lastSyncedAt: number | null;
+    /** Why the last flush could not send or refresh (server message), if it failed. */
+    lastError: string | null;
+    /** Bumped whenever a refresh changed local data: screens reload on it. */
+    dataVersion: number;
+}
+
+export interface FlushOptions {
+    /** Refresh from the server even if the last refresh is recent. */
+    forceRefresh?: boolean;
 }
 
 export interface SyncTimers {
@@ -64,8 +77,10 @@ export interface SyncEngineDeps {
     timers?: SyncTimers;
     /** Delay between a local write and the flush it triggers. */
     debounceMs?: number;
-    /** Runs once per user before the first push (initial pull). */
-    pull?: (userId: string) => Promise<void>;
+    /** Pulls the server state after the push; resolves whether local data changed. */
+    refresh?: (userId: string) => Promise<boolean>;
+    /** Minimum time between two refreshes that are not forced. */
+    refreshIntervalMs?: number;
 }
 
 const MAX_PASSES = 20;
@@ -84,8 +99,23 @@ function errorInfo(error: unknown): SyncErrorInfo {
 
 type PassResult = "done" | "offline" | "paused" | "rerun";
 
+function lastErrorOf(entries: readonly OutboxEntry[]): string | null {
+    const failed = entries
+        .filter((e) => e.attempts > 0 && e.lastError)
+        .sort((a, b) => b.nextAttemptAt - a.nextAttemptAt);
+    return failed[0]?.lastError ?? null;
+}
+
 export class SyncEngine {
-    private state: SyncState = { status: "idle", pendingCount: 0, lastSyncedAt: null };
+    private state: SyncState = {
+        status: "idle",
+        pendingCount: 0,
+        lastSyncedAt: null,
+        lastError: null,
+        dataVersion: 0,
+    };
+    private lastRefreshAt: number | null = null;
+    private refreshRequested = false;
     private listeners = new Set<(state: SyncState) => void>();
     private running: Promise<void> | null = null;
     private rerun = false;
@@ -94,10 +124,12 @@ export class SyncEngine {
     private teardown: (() => void) | null = null;
     private readonly timers: SyncTimers;
     private readonly debounceMs: number;
+    private readonly refreshIntervalMs: number;
 
     constructor(private readonly deps: SyncEngineDeps) {
         this.timers = deps.timers ?? defaultTimers;
         this.debounceMs = deps.debounceMs ?? 1500;
+        this.refreshIntervalMs = deps.refreshIntervalMs ?? 15_000;
     }
 
     getState(): SyncState {
@@ -114,10 +146,10 @@ export class SyncEngine {
     /** Attaches the triggers and runs a first flush. Idempotent. */
     start(env: SyncEnv): void {
         if (this.teardown) return;
-        const onOnline = () => void this.flush();
+        const onOnline = () => void this.flush({ forceRefresh: true });
         const onOffline = () => this.setState({ status: "offline" });
         const onVisibility = () => {
-            if (env.document.visibilityState === "visible") void this.flush();
+            if (env.document.visibilityState === "visible") void this.flush({ forceRefresh: true });
         };
         env.window.addEventListener("online", onOnline);
         env.window.addEventListener("offline", onOffline);
@@ -129,7 +161,7 @@ export class SyncEngine {
             env.document.removeEventListener("visibilitychange", onVisibility);
             unsubscribe();
         };
-        void this.flush();
+        void this.flush({ forceRefresh: true });
     }
 
     stop(): void {
@@ -151,8 +183,15 @@ export class SyncEngine {
         }, this.debounceMs);
     }
 
+    /** Makes every pending entry due now and flushes (the user tapped "Reintentar"). */
+    async retryNow(): Promise<void> {
+        await this.deps.repos.outbox.retryAll(this.deps.now());
+        await this.flush({ forceRefresh: true });
+    }
+
     /** Single-flight: a call during a flush asks for one more pass and joins it. */
-    flush(): Promise<void> {
+    flush(options: FlushOptions = {}): Promise<void> {
+        if (options.forceRefresh) this.refreshRequested = true;
         if (this.running) {
             this.rerun = true;
             return this.running;
@@ -197,8 +236,9 @@ export class SyncEngine {
 
         let failures = 0;
         let outcome: PassResult = "done";
+        let refreshError: string | null = null;
+        let refreshed = false;
         try {
-            if (this.deps.pull && userId) await this.deps.pull(userId);
             for (let pass = 0; pass < MAX_PASSES; pass++) {
                 this.rerun = false;
                 const result = await this.pass(userId as string, () => failures++);
@@ -216,15 +256,47 @@ export class SyncEngine {
             if (outcome === "done") failures++;
         }
 
-        const pendingCount = await repos.outbox.count();
-        if (outcome === "offline") this.setState({ status: "offline", pendingCount });
-        else if (outcome === "paused") this.setState({ status: "paused", pendingCount });
-        else if (failures > 0 || pendingCount > 0) {
-            this.setState({ status: failures > 0 ? "error" : "idle", pendingCount });
-            await this.scheduleRetry();
-        } else {
-            this.setState({ status: "idle", pendingCount, lastSyncedAt: this.deps.now() });
+        // Push first, then let the server state replace the local copy.
+        if (outcome === "done" && this.deps.refresh && this.shouldRefresh()) {
+            this.refreshRequested = false;
+            try {
+                refreshed = await this.deps.refresh(userId as string);
+                this.lastRefreshAt = this.deps.now();
+            } catch (error) {
+                const info = errorInfo(error);
+                const kind = classifySyncError(info);
+                if (kind === "network") outcome = "offline";
+                else if (kind === "auth") outcome = "paused";
+                else refreshError = info.message ?? "Unknown error";
+            }
         }
+
+        const entries = await repos.outbox.list();
+        const pendingCount = entries.length;
+        const dataVersion = this.state.dataVersion + (refreshed ? 1 : 0);
+        if (outcome === "offline") {
+            this.setState({ status: "offline", pendingCount, dataVersion });
+        } else if (outcome === "paused") {
+            this.setState({ status: "paused", pendingCount, dataVersion });
+        } else if (pendingCount > 0 || failures > 0 || refreshError) {
+            const lastError = lastErrorOf(entries) ?? refreshError;
+            const failed = lastError !== null || failures > 0;
+            this.setState({ status: failed ? "error" : "idle", pendingCount, lastError, dataVersion });
+            if (pendingCount > 0) await this.scheduleRetry();
+        } else {
+            this.setState({
+                status: "idle",
+                pendingCount,
+                lastError: null,
+                dataVersion,
+                lastSyncedAt: this.deps.now(),
+            });
+        }
+    }
+
+    private shouldRefresh(): boolean {
+        if (this.refreshRequested || this.lastRefreshAt === null) return true;
+        return this.deps.now() - this.lastRefreshAt >= this.refreshIntervalMs;
     }
 
     /** One pass over the currently due entries. */

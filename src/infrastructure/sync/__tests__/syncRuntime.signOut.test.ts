@@ -18,10 +18,10 @@ jest.mock("../SyncEngine", () => ({
     SyncEngine: jest.fn().mockImplementation(() => ({ flush })),
 }));
 jest.mock("../supabaseTransport", () => ({ createSupabaseTransport: () => ({}) }));
-jest.mock("../initialPull", () => ({
-    lastPulledKey: (id: string) => id,
+jest.mock("../refresh", () => ({
+    lastRefreshKey: (id: string) => id,
     pullOwnProfile: jest.fn(),
-    runInitialPull: jest.fn(),
+    runRefresh: jest.fn(),
 }));
 
 import { signOutAndClear } from "../syncRuntime";

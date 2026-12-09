@@ -53,6 +53,21 @@ export interface StoredStatsSnapshot {
     stats: UserStats;
 }
 
+/** A planned server refresh: items to store and local keys to delete. */
+export interface RefreshChanges {
+    userId: string;
+    routines: { put: IRoutineTemplate[]; remove: string[] };
+    customExercises: { put: StoredCustomExercise[]; remove: string[] };
+    logs: { put: IWorkoutLog[]; remove: string[] };
+    dayOverrides: { put: DayOverrideRecord[]; removeDates: string[] };
+    /** The server profile, or null to leave the local one. */
+    profile: IProfile | null;
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
+}
+
 const writeListeners = new Set<() => void>();
 
 /** Subscribes to committed local writes of the shared repositories. */
@@ -355,6 +370,14 @@ export function createLocalRepositories(
                 if (current) await db.outbox.put(markFailed(current, error, now, jitter));
             });
         },
+        /** Makes every entry due now (user asked to retry). Attempts are kept. */
+        async retryAll(now: number): Promise<void> {
+            await db.transaction("rw", db.outbox, async () => {
+                await db.outbox.toCollection().modify((e) => {
+                    e.nextAttemptAt = now;
+                });
+            });
+        },
     };
 
     /** Support for the sync engine: server-originated writes and maintenance. */
@@ -439,23 +462,100 @@ export function createLocalRepositories(
                 return true;
             });
         },
-        /** Stores server data as-is: no outbox entries, no write notification. */
-        async applyPull(data: {
-            routines: IRoutineTemplate[];
-            customExercises: StoredCustomExercise[];
-            logs: IWorkoutLog[];
-            dayOverrides?: DayOverrideRecord[];
-        }): Promise<void> {
-            await db.transaction(
-                "rw",
-                [db.routines, db.customExercises, db.workoutLogs, db.dayOverrides],
-                async () => {
-                    await db.routines.bulkPut(data.routines);
-                    await db.customExercises.bulkPut(data.customExercises);
-                    await db.workoutLogs.bulkPut(data.logs);
-                    await db.dayOverrides.bulkPut(data.dayOverrides ?? []);
+        /**
+         * Applies a server refresh (already planned: pending items excluded) in
+         * one transaction. No outbox entries, no write notification. Returns
+         * whether anything local actually changed.
+         */
+        /**
+         * Stores a planned refresh. Pending outbox entries are read again
+         * inside the transaction: an item written while the refresh was in
+         * flight (a workout finished meanwhile) keeps its local version, and
+         * a pending routine keeps its weekday.
+         */
+        async applyRefresh(data: RefreshChanges): Promise<boolean> {
+            const tables = [
+                db.routines,
+                db.customExercises,
+                db.workoutLogs,
+                db.dayOverrides,
+                db.profiles,
+                db.outbox,
+            ];
+            return db.transaction("rw", tables, async () => {
+                const entries = await db.outbox.toArray();
+                const pending = (entity: OutboxEntity) =>
+                    new Set(entries.filter((e) => e.entity === entity).map((e) => e.entityId));
+                const pendingRoutines = pending("routine");
+                const pendingDays = new Set(
+                    (await db.routines.bulkGet([...pendingRoutines]))
+                        .filter((r): r is IRoutineTemplate => r !== undefined)
+                        .map((r) => r.dayName)
+                );
+                const pendingCustom = pending("customExercise");
+                const pendingLogs = pending("workoutLog");
+                const pendingOverrides = pending("dayOverride");
+
+                let changed = false;
+                const putChanged = async <T>(
+                    items: readonly T[],
+                    read: (item: T) => Promise<T | undefined>,
+                    write: (item: T) => Promise<unknown>
+                ) => {
+                    for (const item of items) {
+                        const current = await read(item);
+                        if (current !== undefined && sameJson(current, item)) continue;
+                        await write(item);
+                        changed = true;
+                    }
+                };
+                const removeIds = async (ids: readonly string[], skip: ReadonlySet<string>, del: (ids: string[]) => Promise<void>) => {
+                    const gone = ids.filter((id) => !skip.has(id));
+                    if (gone.length === 0) return;
+                    await del(gone);
+                    changed = true;
+                };
+
+                await putChanged(
+                    data.routines.put.filter((r) => !pendingRoutines.has(r.id) && !pendingDays.has(r.dayName)),
+                    (r) => db.routines.get(r.id),
+                    (r) => db.routines.put(r)
+                );
+                await putChanged(
+                    data.customExercises.put.filter((c) => !pendingCustom.has(c.id)),
+                    (c) => db.customExercises.get(c.id),
+                    (c) => db.customExercises.put(c)
+                );
+                await putChanged(
+                    data.logs.put.filter((l) => !pendingLogs.has(l.id)),
+                    (l) => db.workoutLogs.get(l.id),
+                    (l) => db.workoutLogs.put(l)
+                );
+                await putChanged(
+                    data.dayOverrides.put.filter((o) => !pendingOverrides.has(dayOverrideEntityId(o.userId, o.date))),
+                    (o) => db.dayOverrides.get([o.userId, o.date]),
+                    (o) => db.dayOverrides.put(o)
+                );
+                if (data.profile && !pending("profile").has(data.profile.userId)) {
+                    await putChanged(
+                        [data.profile],
+                        (p) => db.profiles.get(p.userId),
+                        (p) => db.profiles.put(p)
+                    );
                 }
-            );
+
+                await removeIds(data.routines.remove, pendingRoutines, (ids) => db.routines.bulkDelete(ids));
+                await removeIds(data.customExercises.remove, pendingCustom, (ids) =>
+                    db.customExercises.bulkDelete(ids)
+                );
+                await removeIds(data.logs.remove, pendingLogs, (ids) => db.workoutLogs.bulkDelete(ids));
+                for (const date of data.dayOverrides.removeDates) {
+                    if (pendingOverrides.has(dayOverrideEntityId(data.userId, date))) continue;
+                    await db.dayOverrides.delete([data.userId, date]);
+                    changed = true;
+                }
+                return changed;
+            });
         },
         async hasUserData(userId: string): Promise<boolean> {
             const counts = await Promise.all([
