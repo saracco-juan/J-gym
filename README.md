@@ -19,6 +19,8 @@ The UI is in Spanish.
 - **Gym table** (`/leaderboard`): every registered user with a profile is ranked by streak, weekly volume or progress of the month, with level, status and achievements on a card. Each device computes its own stats from local data and publishes one snapshot; offline it shows the last board it saw. The numbers are self reported and only describe what happened: the app never suggests a weight.
 - **Onboarding:** pick your training days, start from a default routine or build your own.
 - **Weekly calendar** with the routine of the day and a motivational quote on rest days.
+- **Saved routines** (`/routine`, "Mis rutinas"): keep up to three weekly routines, like card decks, and train one, the active one (shown on the dashboard next to "Hoy"). Each routine is edited on its own; "Usar esta rutina" makes it active (not while a workout is in progress, and never an empty one), and it can be renamed or emptied. Progress is shared: when a workout changes an exercise's scheme, the same exercise in the other routines takes it too. Synced through `routine_templates.slot` and `routine_settings` (migration `0008`).
+- **Copy a routine from the gym table:** a player's card has "Ver su rutina", which shows their active routine (days, exercises, sets and reps) and copies it into one of your three routines. Every registered user can see the active routine of anyone on the leaderboard (`get_shared_routine`, migration `0008`). Weights are never copied: you enter yours in the first workout, and that weight becomes the target. Exercises the other person created become plain names.
 - **Swap days this week** (`/routine`, "Esta semana"): trade the routines of two days of the current week, for example Legs on Monday and Cardio on Tuesday, or move a routine to a rest day (Tuesday's routine done on Friday). Two rest days cannot be swapped. Only days from today on, with no workout logged, can be swapped, and not today while a workout is in progress. Next week goes back to the normal routine on its own. The streak and the "full week" achievements follow the swap: they read the routine each date showed. Swaps are kept after their week and sync to Supabase (`day_overrides`, migration `0007`), so every device computes the same stats.
 - **Workout session:** log reps and weight per set, mark the sets you took to failure ("Llegué al fallo"), then finish to save an immutable log. Each set shows the same set of your last session ("Anterior") and marks the ones you beat.
 - **Per-set targets** (`/routine`, "Por serie"): a different reps and weight target for each set, for pyramids such as 12/10/8 at 20/25/30kg.
@@ -60,7 +62,7 @@ src/
 └── proxy.ts         Route protection (Next 16 proxy)
 ```
 
-Every table has Row Level Security: users only read and write their own rows (`auth.uid() = user_id`). The exceptions are `profiles` and `public_stats`: every registered (non anonymous) user can read all of them, because the leaderboard shows them, but only writes their own (and `public_stats` only once a profile exists). Schema: [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and the later migrations.
+Every table has Row Level Security: users only read and write their own rows (`auth.uid() = user_id`). The exceptions are `profiles` and `public_stats`: every registered (non anonymous) user can read all of them, because the leaderboard shows them, but only writes their own (and `public_stats` only once a profile exists). Other users' routines are only readable through `get_shared_routine()`, which returns the active routine of someone with a profile to a registered caller. Schema: [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and the later migrations.
 
 ## Run locally
 
@@ -77,8 +79,11 @@ Requirements: Node 20+ and a Supabase project (the free tier works).
    | `0005_public_stats.sql` | `public_stats` (the snapshot each user publishes for the leaderboard) with its Row Level Security |
    | `0006_delete_account.sql` | `delete_own_account()`, the function behind "Eliminar cuenta" |
    | `0007_day_overrides.sql` | `day_overrides` (the days swapped in "Esta semana", synced so every device reads the same schedule) with its Row Level Security |
+   | `0008_routine_decks.sql` | saved routines: `routine_templates.slot` (a weekday is unique per user and slot), `routine_settings` (active routine and names) with its Row Level Security, and `get_shared_routine()` for copying a leaderboard player's routine |
 
    Run `0007` before deploying the version that syncs swapped days. Without the table the swaps still work on the device, but their writes wait in the outbox, retrying, until it exists.
+
+   Run `0008` before deploying the version with saved routines: that version writes `slot`, so without the column every routine write fails (the sync badge shows the server error and "Reintentar").
 
 2. Set up the email code login (see **Authentication** below).
 3. Configure and start:
