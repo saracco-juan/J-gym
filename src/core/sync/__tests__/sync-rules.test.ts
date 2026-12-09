@@ -3,7 +3,7 @@ import { coalesceEntry, type OutboxEntry } from "../outbox";
 import { classifySyncError, shouldDropFailedEntry } from "../classify-error";
 import { dayOverrideEntityId, detachTemplate, toSyncCommand } from "../commands";
 import { planFlush } from "../flush-plan";
-import { decideInitialPull, planRoutineRekeys } from "../adoption";
+import { planRoutineRekeys } from "../adoption";
 import { canClearLocalData, resolveUserId } from "../local-user";
 
 function entry(
@@ -33,9 +33,15 @@ const log: IWorkoutLog = {
 };
 
 describe("classifySyncError", () => {
-    it("treats 401 and 403 as auth", () => {
+    it("treats 401 as auth", () => {
         expect(classifySyncError({ status: 401 })).toBe("auth");
-        expect(classifySyncError({ status: 403, code: "42501" })).toBe("auth");
+        expect(classifySyncError({ status: 401, code: "42501" })).toBe("auth");
+    });
+
+    it("treats a permission refusal with a session as forbidden, not as signed out", () => {
+        expect(classifySyncError({ status: 403, code: "42501" })).toBe("forbidden");
+        expect(classifySyncError({ status: 403 })).toBe("forbidden");
+        expect(classifySyncError({ code: "42501" })).toBe("forbidden");
     });
 
     it("treats JWT problems as auth even without a status", () => {
@@ -221,18 +227,6 @@ describe("planRoutineRekeys", () => {
     it("returns nothing when ids already match or the day is unknown to the server", () => {
         expect(planRoutineRekeys([routine], [{ id: "r1", dayName: "lunes" }])).toEqual([]);
         expect(planRoutineRekeys([routine], [{ id: "x", dayName: "martes" }])).toEqual([]);
-    });
-});
-
-describe("decideInitialPull", () => {
-    it("skips once pulled", () => {
-        expect(decideInitialPull({ alreadyPulled: true, localHasData: false })).toBe("skip");
-    });
-    it("pulls everything into an empty local database", () => {
-        expect(decideInitialPull({ alreadyPulled: false, localHasData: false })).toBe("pull-all");
-    });
-    it("only reconciles routine ids when local data already exists", () => {
-        expect(decideInitialPull({ alreadyPulled: false, localHasData: true })).toBe("reconcile-routines");
     });
 });
 

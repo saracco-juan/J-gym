@@ -6,7 +6,7 @@
 import { canClearLocalData, resolveUserId } from "@/core/sync";
 import { createSupabaseBrowserClient } from "@/infrastructure/auth/browserClient";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
-import { lastPulledKey, pullOwnProfile, runInitialPull } from "./initialPull";
+import { lastRefreshKey, pullOwnProfile, runRefresh } from "./refresh";
 import { SyncEngine } from "./SyncEngine";
 import { createSupabaseTransport } from "./supabaseTransport";
 
@@ -50,7 +50,7 @@ export function getSyncEngine(): SyncEngine {
             now: () => Date.now(),
             random: Math.random,
             isOnline: () => navigator.onLine,
-            pull: (userId) => runInitialPull(repos, transport, userId, Date.now()),
+            refresh: (userId) => runRefresh(repos, transport, userId, Date.now()),
         });
     }
     return engine;
@@ -115,19 +115,74 @@ export async function signOutAndClear(): Promise<{ cleared: boolean }> {
 }
 
 /**
- * Resolves once the first server pull for this user had its chance to run.
- * Used before concluding "no routines, go to onboarding" on a fresh device.
+ * Resolves once this device had its first refresh from the server. Used
+ * before concluding "no routines, go to onboarding" on a fresh device.
  * Offline it returns immediately: there is nothing to wait for.
  */
-export async function waitForFirstPull(userId: string): Promise<void> {
+export async function waitForFirstRefresh(userId: string): Promise<void> {
     const repos = getLocalRepositories();
-    if ((await repos.meta.get(lastPulledKey(userId))) !== undefined) return;
+    if ((await repos.meta.get(lastRefreshKey(userId))) !== undefined) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
     try {
-        await getSyncEngine().flush();
+        await getSyncEngine().flush({ forceRefresh: true });
     } catch {
         // Best effort: the dashboard decides with whatever is local.
     }
+}
+
+/**
+ * Thrown by `saveOnline`; `message` is Spanish and ready to show. `written`:
+ * the change is stored on the device and queued (the sync indicator then
+ * offers "Reintentar"), so the caller must not write it again.
+ */
+export class OnlineSaveError extends Error {
+    constructor(
+        message: string,
+        public readonly reason: "offline" | "server",
+        public readonly written: boolean
+    ) {
+        super(message);
+        this.name = "OnlineSaveError";
+    }
+}
+
+const SAVE_TIMEOUT_MS = 15_000;
+
+/**
+ * Online-only write (routine, week swaps, onboarding, profile, reset): refuses
+ * while offline, otherwise runs the local write and sends it to the server
+ * right away. Rejects with `OnlineSaveError` when the server did not take it;
+ * the change then stays queued and the sync indicator offers a retry.
+ */
+export async function saveOnline<T>(write: () => Promise<T>): Promise<T> {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+        throw new OnlineSaveError("Necesitás conexión para guardar este cambio.", "offline", false);
+    }
+    const repos = getLocalRepositories();
+    const before = new Set((await repos.outbox.list()).map((e) => e.id));
+    const result = await write();
+    const engine = getSyncEngine();
+    try {
+        await withTimeout(engine.flush(), SAVE_TIMEOUT_MS);
+    } catch {
+        // Judged below by what is still queued.
+    }
+    const left = (await repos.outbox.list()).filter((e) => !before.has(e.id));
+    if (left.length === 0) return result;
+    const { status, lastError } = engine.getState();
+    if (status === "offline") {
+        throw new OnlineSaveError(
+            "Se perdió la conexión. El cambio se va a subir cuando vuelva la señal.",
+            "offline",
+            true
+        );
+    }
+    const why = left.find((e) => e.lastError)?.lastError ?? lastError;
+    throw new OnlineSaveError(
+        `No se pudo guardar en el servidor${why ? ` (${why})` : ""}. Se va a reintentar.`,
+        "server",
+        true
+    );
 }
 
 /**

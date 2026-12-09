@@ -31,6 +31,7 @@ function toDescriptor(option: PickerOption): ExerciseDescriptor {
 
 export default function ExercisePicker({ mode, exclude, onSelect, onClose }: ExercisePickerProps) {
     const userId = useSyncStore((s) => s.userId);
+    const dataVersion = useSyncStore((s) => s.dataVersion);
     const [custom, setCustom] = useState<CustomExercise[]>([]);
     const [query, setQuery] = useState("");
     const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | null>(null);
@@ -52,7 +53,7 @@ export default function ExercisePicker({ mode, exclude, onSelect, onClose }: Exe
         return () => {
             cancelled = true;
         };
-    }, [userId]);
+    }, [userId, dataVersion]);
 
     const options = useMemo(
         () => buildPickerOptions({ query, muscleGroup, custom, exclude }),

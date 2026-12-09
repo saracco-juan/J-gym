@@ -4,11 +4,13 @@
  * useRoutineEditor — state of the routine editor screen.
  *
  * Loads the stored routines from the local database, keeps the edited draft,
- * and saves through the local repositories (which enqueue the sync). The
- * rules themselves (operations, validation, save plan) are pure, in core.
+ * and saves online only (`saveOnline`): the change reaches the server right
+ * away or the user is told why not. Reloads when a refresh from the server
+ * changed the data, unless there are unsaved edits. The rules themselves
+ * (operations, validation, save plan) are pure, in core.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     addDay,
@@ -36,12 +38,17 @@ import {
     saveRoutineEdits,
     type RoutineEditorData,
 } from "@/infrastructure/local/queries";
+import { saveOnline } from "@/infrastructure/sync/syncRuntime";
+import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 import { requestStatsPublish } from "@/presentation/stats/requestStatsPublish";
 import { useSyncStore } from "@/presentation/stores/useSyncStore";
 
 export function useRoutineEditor() {
     const router = useRouter();
     const userId = useSyncStore((s) => s.userId);
+    const dataVersion = useSyncStore((s) => s.dataVersion);
+    const online = useOnline();
     const [stored, setStored] = useState<RoutineEditorData | null>(null);
     const [draft, setDraft] = useState<DraftDay[]>([]);
     const [activeDayId, setActiveDayId] = useState<string | null>(null);
@@ -49,6 +56,8 @@ export function useRoutineEditor() {
     const [isSaving, setIsSaving] = useState(false);
     const [loadError, setLoadError] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
+    // Unsaved edits (or a save in flight): a refresh must not replace the draft.
+    const keepDraft = useRef(false);
 
     useEffect(() => {
         if (userId === undefined) return;
@@ -56,6 +65,8 @@ export function useRoutineEditor() {
             router.replace("/login");
             return;
         }
+        // dataVersion: a refresh from the server changed the data; reload a clean editor.
+        if (keepDraft.current) return;
         let cancelled = false;
         loadRoutineEditor(getLocalRepositories(), userId)
             .then((data) => {
@@ -63,7 +74,9 @@ export function useRoutineEditor() {
                 const initial = draftFromTemplates(data.templates);
                 setStored(data);
                 setDraft(initial);
-                setActiveDayId(initial[0]?.id ?? null);
+                setActiveDayId((current) =>
+                    current && initial.some((d) => d.id === current) ? current : (initial[0]?.id ?? null)
+                );
             })
             .catch(() => {
                 if (!cancelled) setLoadError(true);
@@ -71,13 +84,17 @@ export function useRoutineEditor() {
         return () => {
             cancelled = true;
         };
-    }, [router, userId]);
+    }, [router, userId, dataVersion]);
 
     const initialJson = useMemo(
         () => (stored ? JSON.stringify(draftFromTemplates(stored.templates)) : ""),
         [stored]
     );
     const isDirty = stored !== null && JSON.stringify(draft) !== initialJson;
+    useEffect(() => {
+        keepDraft.current = isDirty || isSaving;
+    }, [isDirty, isSaving]);
+
     const allIssues = useMemo(() => validateDraft(draft), [draft]);
     // Typed values are checked as they are edited; missing days or exercises
     // only after the user tried to save.
@@ -132,14 +149,19 @@ export function useRoutineEditor() {
             }
             setIsSaving(true);
             setSaveError(null);
-            try {
-                const plan = planRoutineSave({ userId, original: stored.templates, draft });
-                await saveRoutineEdits(getLocalRepositories(), plan);
+            const done = () => {
                 // The schedule changed, so the streak may too.
                 void requestStatsPublish();
                 router.push("/dashboard");
-            } catch {
-                setSaveError("No se pudo guardar la rutina en el dispositivo. Intenta de nuevo.");
+            };
+            try {
+                const plan = planRoutineSave({ userId, original: stored.templates, draft });
+                await saveOnline(() => saveRoutineEdits(getLocalRepositories(), plan));
+                done();
+            } catch (error) {
+                const message = onlineSaveFailure(error, "No se pudo guardar la rutina. Probá de nuevo.");
+                if (message === null) return done();
+                setSaveError(message);
                 setIsSaving(false);
             }
         },
@@ -151,6 +173,7 @@ export function useRoutineEditor() {
         saveError,
         isSaving,
         isDirty,
+        online,
         attempted,
         draft,
         activeDay,

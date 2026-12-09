@@ -36,10 +36,13 @@ class FakeTransport implements SyncTransport {
     async fetchCustomExercises(): Promise<unknown[]> {
         return [];
     }
-    async fetchLogsSince(): Promise<unknown[]> {
+    async fetchLogIds(): Promise<string[]> {
         return [];
     }
-    async fetchDayOverridesSince(): Promise<unknown[]> {
+    async fetchLogsUpdatedSince(): Promise<unknown[]> {
+        return [];
+    }
+    async fetchDayOverrides(): Promise<unknown[]> {
         return [];
     }
     async fetchProfile(): Promise<unknown | null> {
@@ -109,7 +112,13 @@ describe("flush", () => {
 
         expect(transport.commands.map((c) => c.table)).toEqual(["routine_templates", "workout_logs"]);
         expect(await repos.outbox.count()).toBe(0);
-        expect(engine.getState()).toEqual({ status: "idle", pendingCount: 0, lastSyncedAt: clock });
+        expect(engine.getState()).toEqual({
+            status: "idle",
+            pendingCount: 0,
+            lastSyncedAt: clock,
+            lastError: null,
+            dataVersion: 0,
+        });
     });
 
     it("upserts with the session user id and deletes by id", async () => {
@@ -141,6 +150,28 @@ describe("flush", () => {
         expect((await repos.outbox.list())[0].attempts).toBe(0);
     });
 
+    it("reports a permission refusal as an error with its reason instead of pausing", async () => {
+        await repos.routines.save(routine);
+        transport.failWith = () =>
+            new SyncTransportError("new row violates row-level security policy", 403, "42501");
+        await engine.flush();
+        expect(engine.getState().status).toBe("error");
+        expect(engine.getState().lastError).toBe("new row violates row-level security policy");
+        expect((await repos.outbox.list())[0].attempts).toBe(1);
+    });
+
+    it("retryNow makes backed-off entries due and sends them", async () => {
+        await repos.routines.save(routine);
+        transport.failWith = () => new SyncTransportError("boom", 500);
+        await engine.flush();
+        expect(engine.getState().status).toBe("error");
+
+        transport.failWith = null;
+        await engine.retryNow();
+        expect(await repos.outbox.count()).toBe(0);
+        expect(engine.getState()).toMatchObject({ status: "idle", lastError: null });
+    });
+
     it("goes offline on network errors without burning attempts", async () => {
         await repos.routines.save(routine);
         transport.failWith = () => new SyncTransportError("TypeError: Failed to fetch", 0);
@@ -170,6 +201,7 @@ describe("flush", () => {
         expect(entries[0].nextAttemptAt).toBe(clock + 2000);
         expect(engine.getState().status).toBe("error");
         expect(engine.getState().pendingCount).toBe(1);
+        expect(engine.getState().lastError).toBe("boom");
         // A retry is scheduled for when the entry is due.
         expect(timers.some((t) => t.ms === 2000)).toBe(true);
     });
@@ -350,13 +382,14 @@ describe("triggers", () => {
     });
 });
 
-describe("initial pull hook", () => {
-    it("runs the pull before pushing and reports a failing pull as offline", async () => {
+describe("refresh", () => {
+    it("pushes first, then refreshes, and bumps dataVersion when data changed", async () => {
         const order: string[] = [];
-        const pull = jest.fn(async () => {
-            order.push("pull");
+        const refresh = jest.fn(async () => {
+            order.push("refresh");
+            return true;
         });
-        engine = makeEngine({ pull });
+        engine = makeEngine({ refresh });
         await repos.routines.save(routine);
         const originalExecute = transport.execute.bind(transport);
         transport.execute = async (c) => {
@@ -364,16 +397,66 @@ describe("initial pull hook", () => {
             return originalExecute(c);
         };
         await engine.flush();
-        expect(pull).toHaveBeenCalledWith("u1");
-        expect(order).toEqual(["pull", "push"]);
+        expect(refresh).toHaveBeenCalledWith("u1");
+        expect(order).toEqual(["push", "refresh"]);
+        expect(engine.getState()).toMatchObject({ status: "idle", dataVersion: 1 });
+    });
 
+    it("keeps dataVersion when nothing changed", async () => {
+        engine = makeEngine({ refresh: async () => false });
+        await engine.flush();
+        expect(engine.getState().dataVersion).toBe(0);
+    });
+
+    it("throttles refreshes unless one is forced", async () => {
+        const refresh = jest.fn(async () => false);
+        engine = makeEngine({ refresh, refreshIntervalMs: 10_000 });
+        await engine.flush();
+        await engine.flush();
+        expect(refresh).toHaveBeenCalledTimes(1);
+
+        await engine.flush({ forceRefresh: true });
+        expect(refresh).toHaveBeenCalledTimes(2);
+
+        clock += 10_000;
+        await engine.flush();
+        expect(refresh).toHaveBeenCalledTimes(3);
+    });
+
+    it("does not refresh while the push is offline or paused", async () => {
+        const refresh = jest.fn(async () => true);
+        engine = makeEngine({ refresh });
+        await repos.routines.save(routine);
+        transport.failWith = () => new SyncTransportError("Failed to fetch", 0);
+        await engine.flush();
+        expect(refresh).not.toHaveBeenCalled();
+        expect(engine.getState().status).toBe("offline");
+    });
+
+    it("reports a failing refresh as offline, paused or error by its kind", async () => {
         engine = makeEngine({
-            pull: async () => {
+            refresh: async () => {
                 throw new SyncTransportError("Failed to fetch", 0);
             },
         });
         await engine.flush();
         expect(engine.getState().status).toBe("offline");
+
+        engine = makeEngine({
+            refresh: async () => {
+                throw new SyncTransportError("JWT expired", 401);
+            },
+        });
+        await engine.flush();
+        expect(engine.getState().status).toBe("paused");
+
+        engine = makeEngine({
+            refresh: async () => {
+                throw new SyncTransportError("relation does not exist", 404, "42P01");
+            },
+        });
+        await engine.flush();
+        expect(engine.getState()).toMatchObject({ status: "error", lastError: "relation does not exist" });
     });
 });
 

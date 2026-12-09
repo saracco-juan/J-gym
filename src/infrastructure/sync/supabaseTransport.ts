@@ -12,6 +12,8 @@ function toError(error: PostgrestError | { message: string }, status?: number): 
     return new SyncTransportError(error.message, status, code || undefined);
 }
 
+const PAGE_SIZE = 1000;
+
 export function createSupabaseTransport(client: SupabaseClient): SyncTransport {
     async function run(
         request: PromiseLike<{ error: PostgrestError | null; status: number }>
@@ -37,6 +39,21 @@ export function createSupabaseTransport(client: SupabaseClient): SyncTransport {
         }
         if (result.error) throw toError(result.error, result.status);
         return result.data ?? [];
+    }
+
+    /** Pages through a query: PostgREST caps each response (1000 rows by default). */
+    async function selectAll(
+        page: (
+            from: number,
+            to: number
+        ) => PromiseLike<{ data: unknown[] | null; error: PostgrestError | null; status: number }>
+    ): Promise<unknown[]> {
+        const rows: unknown[] = [];
+        for (let from = 0; ; from += PAGE_SIZE) {
+            const chunk = await select(page(from, from + PAGE_SIZE - 1));
+            rows.push(...chunk);
+            if (chunk.length < PAGE_SIZE) return rows;
+        }
     }
 
     return {
@@ -79,22 +96,18 @@ export function createSupabaseTransport(client: SupabaseClient): SyncTransport {
             );
             return rows[0] ?? null;
         },
-        fetchLogsSince: (userId, sinceDate) =>
-            select(
-                client
-                    .from("workout_logs")
-                    .select("*")
-                    .eq("user_id", userId)
-                    .gte("date", sinceDate)
-                    .order("date", { ascending: false })
-            ),
-        fetchDayOverridesSince: (userId, sinceDate) =>
-            select(
-                client
-                    .from("day_overrides")
-                    .select("*")
-                    .eq("user_id", userId)
-                    .gte("date", sinceDate)
-            ),
+        async fetchLogIds(userId) {
+            const rows = await selectAll((from, to) =>
+                client.from("workout_logs").select("id").eq("user_id", userId).order("id").range(from, to)
+            );
+            return rows.map((r) => String((r as { id: unknown }).id));
+        },
+        fetchLogsUpdatedSince: (userId, since) =>
+            selectAll((from, to) => {
+                const query = client.from("workout_logs").select("*").eq("user_id", userId);
+                return (since ? query.gte("updated_at", since) : query).order("id").range(from, to);
+            }),
+        fetchDayOverrides: (userId) =>
+            select(client.from("day_overrides").select("*").eq("user_id", userId)),
     };
 }

@@ -24,26 +24,3 @@ export function planRoutineRekeys(
     }
     return rekeys;
 }
-
-export type InitialPullDecision = "skip" | "pull-all" | "reconcile-routines";
-
-/**
- * First sync of a user on this device. An empty local database is filled
- * from the server. If local data already exists (created offline before the
- * first sync) the server never overwrites it; only routine ids are reconciled.
- */
-export function decideInitialPull(input: {
-    alreadyPulled: boolean;
-    localHasData: boolean;
-}): InitialPullDecision {
-    if (input.alreadyPulled) return "skip";
-    return input.localHasData ? "reconcile-routines" : "pull-all";
-}
-
-/** Logs older than this are not pulled; enough for PRs and overload history. */
-export const PULL_WINDOW_DAYS = 120;
-
-/** First date (YYYY-MM-DD, UTC) of the log window that is pulled. */
-export function pullWindowStart(nowMs: number, days: number = PULL_WINDOW_DAYS): string {
-    return new Date(nowMs - days * 86_400_000).toISOString().slice(0, 10);
-}

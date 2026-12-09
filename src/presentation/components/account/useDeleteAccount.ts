@@ -10,7 +10,7 @@ import { useCallback, useState } from "react";
 import { deleteAccountBlock, type DeleteAccountBlock } from "@/core/account";
 import { deleteOwnAccount } from "@/infrastructure/account/deleteAccount";
 import { useWorkoutStore } from "@/presentation/stores/useWorkoutStore";
-import { useOnline } from "./useOnline";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 
 const ERRORS = {
     network: "Sin conexión. Conectate a internet para eliminar tu cuenta.",

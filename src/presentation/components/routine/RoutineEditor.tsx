@@ -15,6 +15,7 @@ import ConfirmSheet from "@/presentation/components/ui/ConfirmSheet";
 import ExercisePicker from "@/presentation/components/workout/ExercisePicker";
 import AddDaySheet from "./AddDaySheet";
 import EmptyRoutine from "./EmptyRoutine";
+import OfflineNotice from "@/presentation/components/sync/OfflineNotice";
 import ExerciseEditorCard from "./ExerciseEditorCard";
 import RoutineEditorSkeleton from "./RoutineEditorSkeleton";
 import { useRoutineEditor } from "./useRoutineEditor";
@@ -139,11 +140,12 @@ export default function RoutineEditor() {
                 </div>
             )}
 
-            <div className="fixed inset-x-0 bottom-0 z-30 bg-surface-base/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+            <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 bg-surface-base/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+                {!editor.online && editor.isDirty && <OfflineNotice />}
                 <button
                     type="button"
                     onClick={actions.save}
-                    disabled={!editor.isDirty || editor.isSaving}
+                    disabled={!editor.isDirty || editor.isSaving || !editor.online}
                     aria-busy={editor.isSaving}
                     className="btn-primary w-full button-md"
                 >

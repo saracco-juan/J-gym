@@ -3,8 +3,8 @@
 /**
  * useResetData: flow of the "Reiniciar datos" sheet. A workout in progress
  * blocks the reset (checked when the sheet opens, from the store and from the
- * session saved on the device). The reset itself is local and works offline;
- * the server deletes travel through the outbox.
+ * session saved on the device). Online only: the deletes reach the server
+ * right away (`saveOnline`), so another device does not bring the data back.
  */
 
 import { useCallback, useState } from "react";
@@ -13,6 +13,9 @@ import { resetDataBlock, type ResetDataBlock } from "@/core/account";
 import { toLocalDateStr } from "@/core/schedule";
 import { loadWorkoutInProgress, resetOwnData } from "@/infrastructure/account/resetData";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
+import { saveOnline } from "@/infrastructure/sync/syncRuntime";
+import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 import { useAuthStore } from "@/presentation/stores/useAuthStore";
 import { useSyncStore } from "@/presentation/stores/useSyncStore";
 import { useWorkoutStore } from "@/presentation/stores/useWorkoutStore";
@@ -25,6 +28,7 @@ export function useResetData() {
     const [block, setBlock] = useState<ResetDataBlock | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const online = useOnline();
 
     const start = useCallback(async () => {
         const userId = useSyncStore.getState().userId;
@@ -48,23 +52,30 @@ export function useResetData() {
         if (!userId || !user || block !== null || busy) return;
         setBusy(true);
         setError(null);
-        try {
-            await resetOwnData(getLocalRepositories(), {
-                userId,
-                today: toLocalDateStr(new Date()),
-                registered: !user.isAnonymous,
-            });
+        const done = () => {
             useWorkoutStore.getState().resetStore();
             setIsOpen(false);
             router.replace("/onboarding");
-        } catch {
-            setError(ERROR);
+        };
+        try {
+            await saveOnline(() =>
+                resetOwnData(getLocalRepositories(), {
+                    userId,
+                    today: toLocalDateStr(new Date()),
+                    registered: !user.isAnonymous,
+                })
+            );
+            done();
+        } catch (failure) {
+            const message = onlineSaveFailure(failure, ERROR);
+            if (message === null) done();
+            else setError(message);
         } finally {
             setBusy(false);
         }
     }, [block, busy, router]);
 
-    return { isOpen, block, busy, error, start, close, confirm };
+    return { isOpen, block, busy, error, online, start, close, confirm };
 }
 
 export type ResetDataFlow = ReturnType<typeof useResetData>;

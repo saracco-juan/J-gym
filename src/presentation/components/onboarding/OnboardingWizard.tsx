@@ -18,15 +18,14 @@ import type { DayExercises } from "./ExerciseSetup";
 import { generateDefaultRoutine, wizardToRoutineExercises } from "./defaultRoutine";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
 import { saveWeeklyRoutine, type WeeklyRoutineInput } from "@/infrastructure/local/queries";
+import { saveOnline } from "@/infrastructure/sync/syncRuntime";
+import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 import { useSyncStore } from "@/presentation/stores/useSyncStore";
+import SummaryView from "./OnboardingSummary";
 
 type Step = 1 | 2 | 3 | 4;
 const TOTAL_STEPS = 4;
-
-const DAY_LABELS: Record<string, string> = {
-    lunes: "Lunes", martes: "Martes", miércoles: "Miércoles",
-    jueves: "Jueves", viernes: "Viernes", sábado: "Sábado", domingo: "Domingo",
-};
 
 export default function OnboardingWizard() {
     const router = useRouter();
@@ -36,6 +35,7 @@ export default function OnboardingWizard() {
     const [routineType, setRoutineType] = useState<"default" | "custom" | null>(null);
     const [dayExercises, setDayExercises] = useState<DayExercises[]>([]);
     const [isSaving, setIsSaving] = useState(false);
+    const online = useOnline();
     const [saveError, setSaveError] = useState<string | null>(null);
 
     // ─── Step 1 ──────────────────────────────────────────────
@@ -87,11 +87,15 @@ export default function OnboardingWizard() {
         setIsSaving(true);
         setSaveError(null);
         try {
-            // Local write (works offline); the sync engine uploads it later.
-            await saveWeeklyRoutine(getLocalRepositories(), userId, buildTemplates());
+            await saveOnline(() => saveWeeklyRoutine(getLocalRepositories(), userId, buildTemplates()));
             router.push("/dashboard");
-        } catch {
-            setSaveError("No se pudo guardar la rutina en el dispositivo. Intentá de nuevo.");
+        } catch (error) {
+            const message = onlineSaveFailure(error, "No se pudo guardar la rutina. Probá de nuevo.");
+            if (message === null) {
+                router.push("/dashboard");
+                return;
+            }
+            setSaveError(message);
             setIsSaving(false);
         }
     }, [buildTemplates, router, userId]);
@@ -127,7 +131,7 @@ export default function OnboardingWizard() {
                 )}
 
                 {step === 4 && (
-                    <SummaryView dayExercises={dayExercises} saveError={saveError} />
+                    <SummaryView dayExercises={dayExercises} saveError={saveError} offline={!online} />
                 )}
             </div>
 
@@ -163,7 +167,7 @@ export default function OnboardingWizard() {
                 )}
 
                 {step === 4 && (
-                    <NavButton onClick={handleSave} disabled={isSaving}>
+                    <NavButton onClick={handleSave} disabled={isSaving || !online}>
                         {isSaving ? "Guardando…" : "Finalizar configuración"}
                     </NavButton>
                 )}
@@ -188,47 +192,5 @@ function NavButton({ onClick, disabled, children }: {
         >
             {children}
         </button>
-    );
-}
-
-function SummaryView({ dayExercises, saveError }: {
-    dayExercises: DayExercises[];
-    saveError: string | null;
-}) {
-    return (
-        <div className="flex flex-col gap-4">
-            <div>
-                <h2 className="heading-6 text-text-primary">Confirmar rutina</h2>
-                <p className="body-6 mt-1 text-text-muted">Revisá tu plan semanal antes de guardar.</p>
-            </div>
-            {dayExercises.map((day) => (
-                <div key={day.dayName} className="overflow-hidden rounded-xl border border-surface-border bg-surface-raised">
-                    <div className="bg-surface-overlay px-4 py-2">
-                        <span className="body-4 text-text-primary">
-                            {day.dayLabel ?? DAY_LABELS[day.dayName] ?? day.dayName}
-                        </span>
-                        <span className="caption-5 ml-2 text-text-muted">
-                            {DAY_LABELS[day.dayName] ?? ""}
-                        </span>
-                    </div>
-                    <div className="flex flex-col gap-2 p-3">
-                        {day.exercises.map((ex) => (
-                            <div key={ex.id} className="flex items-center justify-between gap-3">
-                                <span className="body-6 min-w-0 text-text-primary">{ex.name}</span>
-                                <span className="caption-5 shrink-0 font-mono text-text-muted">
-                                    {ex.targetSets}×{ex.targetReps}
-                                    {ex.initialWeight > 0 ? ` · ${ex.initialWeight}kg` : ""}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            ))}
-            {saveError && (
-                <div role="alert" className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3">
-                    <p className="body-6 text-danger-text">{saveError}</p>
-                </div>
-            )}
-        </div>
     );
 }

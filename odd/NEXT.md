@@ -26,7 +26,7 @@ Workflow conventions: ODD task docs live in `odd/tasks/` (one per feature, check
 5. Verify on the iPhone: leaderboard tabs, player card, history chart, routine editor, offline opening of the new screens.
 
 ## J-gym: follow-ups
-- A fresh device only pulls 120 days of logs, so its first stats snapshot can publish lower XP, achievements and best lifts. Guard it (merge with the published snapshot, or pull all logs before publishing).
+- ~~A fresh device only pulls 120 days of logs~~: resolved by the online-first sync (`odd/tasks/online-first-sync.md`), which pulls the whole history.
 - An intermittent jest failure was seen twice, both times right after typecheck and lint in the same command. Never reproduced in later runs. Find it (likely a timeout under load).
 - `src/presentation/components/dashboard/UserProfile.tsx` is about 220 lines; split it.
 - The stats streak applies the current routine to past dates (documented simplification).

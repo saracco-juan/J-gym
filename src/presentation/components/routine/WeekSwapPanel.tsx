@@ -5,6 +5,7 @@
  * routine each one shows, and swapping two days for this week only.
  */
 
+import OfflineNotice from "@/presentation/components/sync/OfflineNotice";
 import { weekdayLabel } from "@/core/routine";
 import SwapDaySheet, { routineCaption } from "./SwapDaySheet";
 import { useWeekSwap } from "./useWeekSwap";
@@ -25,7 +26,7 @@ function Tag({ children }: { children: React.ReactNode }) {
 }
 
 export default function WeekSwapPanel() {
-    const { plan, loadError, actionError, isBusy, swappable, source, sourceOptions, actions } =
+    const { plan, loadError, actionError, isBusy, online, swappable, source, sourceOptions, actions } =
         useWeekSwap();
 
     if (loadError) {
@@ -47,6 +48,8 @@ export default function WeekSwapPanel() {
                     Cambiá el orden de tus días solo por esta semana. La próxima vuelve a la normalidad.
                 </p>
             </div>
+
+            {!online && <OfflineNotice text="Necesitás conexión para cambiar tus días." />}
 
             {actionError && (
                 <p role="alert" className="caption-5 text-danger-text">
@@ -77,7 +80,7 @@ export default function WeekSwapPanel() {
                             <button
                                 type="button"
                                 onClick={() => actions.open(day.date)}
-                                disabled={isBusy}
+                                disabled={isBusy || !online}
                                 className="btn-secondary button-sm shrink-0"
                             >
                                 Intercambiar
@@ -92,7 +95,7 @@ export default function WeekSwapPanel() {
                     <button
                         type="button"
                         onClick={actions.reset}
-                        disabled={isBusy || plan.resetBlocked !== null}
+                        disabled={isBusy || !online || plan.resetBlocked !== null}
                         className="btn-secondary button-md"
                     >
                         Restablecer semana

@@ -3,10 +3,8 @@
 /**
  * ProfileForm: display name and avatar color with a live avatar preview.
  *
- * Offline first: saving writes to the local database and the outbox, then
- * (when online) waits briefly for the sync so a name taken by someone else is
- * reported right here. Offline, or when the sync is slow, the same message
- * shows up later in the profile menu.
+ * Online only: saving sends the profile to the server right away
+ * (`saveOnline`), so a name taken by someone else is reported right here.
  */
 
 import { useCallback, useId, useState } from "react";
@@ -21,7 +19,10 @@ import {
     type DisplayNameError,
 } from "@/core/profile";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
-import { getSyncEngine } from "@/infrastructure/sync/syncRuntime";
+import { saveOnline } from "@/infrastructure/sync/syncRuntime";
+import { onlineSaveFailure } from "@/presentation/components/sync/onlineSave";
+import OfflineNotice from "@/presentation/components/sync/OfflineNotice";
+import { useOnline } from "@/presentation/components/sync/useOnline";
 import Avatar from "@/presentation/components/ui/Avatar";
 import { requestStatsPublish } from "@/presentation/stats/requestStatsPublish";
 import BackButton from "@/presentation/components/ui/BackButton";
@@ -31,9 +32,6 @@ import {
     useProfileStore,
 } from "@/presentation/stores/useProfileStore";
 import { Check } from "@phosphor-icons/react";
-
-/** How long saving waits for the server's answer before moving on. */
-const SYNC_WAIT_MS = 4000;
 
 const COLOR_NAMES: Record<string, string> = {
     "#059669": "Esmeralda",
@@ -71,6 +69,8 @@ export default function ProfileForm({ userId, profile }: ProfileFormProps) {
     const [touched, setTouched] = useState(false);
     const [saving, setSaving] = useState(false);
     const [takenName, setTakenName] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const online = useOnline();
     const storedRejected = useProfileStore(isNameRejected);
     const storedName = profile?.displayName ?? "";
 
@@ -91,26 +91,29 @@ export default function ProfileForm({ userId, profile }: ProfileFormProps) {
         if (!checked.ok || rejected) return;
 
         setSaving(true);
+        setSaveError(null);
         const next: IProfile = { userId, displayName: checked.value, avatarColor: color };
         const unchanged =
             profile?.displayName === next.displayName && profile.avatarColor === next.avatarColor;
         if (!unchanged) {
-            await getLocalRepositories().profiles.save(next);
-            await refreshProfile(userId);
-            // The profile is what lets the stats reach the leaderboard.
-            await requestStatsPublish();
-            if (typeof navigator === "undefined" || navigator.onLine) {
-                await Promise.race([
-                    getSyncEngine().flush().catch(() => undefined),
-                    new Promise((resolve) => setTimeout(resolve, SYNC_WAIT_MS)),
-                ]);
-                await refreshProfile(userId);
-                if (isNameRejected(useProfileStore.getState())) {
-                    setTakenName(next.displayName);
+            try {
+                await saveOnline(() => getLocalRepositories().profiles.save(next));
+            } catch (failure) {
+                const message = onlineSaveFailure(failure, "No se pudo guardar tu perfil. Probá de nuevo.");
+                if (message !== null) {
+                    setSaveError(message);
                     setSaving(false);
                     return;
                 }
             }
+            await refreshProfile(userId);
+            if (isNameRejected(useProfileStore.getState())) {
+                setTakenName(next.displayName);
+                setSaving(false);
+                return;
+            }
+            // The profile is what lets the stats reach the leaderboard.
+            void requestStatsPublish();
         }
         router.replace("/dashboard");
     }, [color, name, profile, rejected, router, userId]);
@@ -198,9 +201,16 @@ export default function ProfileForm({ userId, profile }: ProfileFormProps) {
                 </div>
             </fieldset>
 
+            {!online && <OfflineNotice />}
+            {saveError && (
+                <p role="alert" className="body-6 text-danger-text">
+                    {saveError}
+                </p>
+            )}
+
             <button
                 type="submit"
-                disabled={saving || name.trim() === ""}
+                disabled={saving || !online || name.trim() === ""}
                 aria-busy={saving}
                 className="btn-primary w-full button-md"
             >

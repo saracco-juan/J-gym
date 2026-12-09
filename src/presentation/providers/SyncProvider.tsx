@@ -24,6 +24,8 @@ export default function SyncProvider({ children }: { children: React.ReactNode }
                 status: s.status,
                 pendingCount: s.pendingCount,
                 lastSyncedAt: s.lastSyncedAt,
+                lastError: s.lastError,
+                dataVersion: s.dataVersion,
             });
             // A sync may have pulled or refused the profile: re-read it.
             if (s.status !== "syncing") {
