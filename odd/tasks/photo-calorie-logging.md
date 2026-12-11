@@ -33,7 +33,7 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - [x] T4 Migration `0009_meals.sql`: `meal_entries` table with RLS, analysis-use table, `reserve/consume/release_meal_analysis` SECURITY DEFINER functions (atomic, 7/day, Buenos Aires day, anonymous rejected, stale reservations expire), mapper in `src/core/mappers`, README migrations row. Route: same writer.
 ### Stage 2: API and quota (later branch)
 - [x] T5 Route Handler `POST /api/meals/analyze`: auth, reserve use, Gemini call with 2/4/8 s retry and model fallback, release on failure, typed errors.
-- [ ] T6 Verify model ids with `GET /v1beta/models`; key absent from the client bundle.
+- [x] T6 Verify model ids with `GET /v1beta/models`; key absent from the client bundle.
 ### Stage 3: UI (later branch)
 - [ ] T7 `/meals` screen: capture and downscale, fat question, review and edit, save, daily total, remaining uses, reuse, first-use privacy notice, manual entry.
 
@@ -61,6 +61,7 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - Checks (parent): `npm run typecheck` clean, `npm run lint` clean, `npm test` 85 suites / 1042 tests passed, `npm run build` succeeded with `ƒ /api/meals/analyze`. `GEMINI_API_KEY` and `generativelanguage` found in neither `.next/static` nor `public/`. Commits a886bd8 `feat(nutrition): add analyze meal use case`, 5ef75ed `feat(api): add photo meal analysis endpoint`.
 - Owner chose to keep the Supabase MCP: project-scoped `.mcp.json` that reads `SUPABASE_ACCESS_TOKEN` from a Windows user environment variable (no secret in the repo). Commit 76da7ec `chore(mcp): ...`.
 - Open: `.env.example` is denied to agents by permission rules; owner adds `GEMINI_API_KEY=`, `GEMINI_MODEL_PRIMARY=gemini-3.5-flash-lite`, `GEMINI_MODEL_FALLBACK=gemini-3.1-flash-lite`. `maxDuration` unverified against current Vercel docs. RPC adapter only tested with a fake client; no real end-to-end request yet. T6 needs `.env.local` with the Gemini key.
+- 2026-12-11: T6. The owner ran `list-gemini-models.mjs` (prints model names only, never the key): 51 generateContent models; `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` both present, so the defaults stand (also listed: `gemini-flash-lite-latest`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite-preview`). Comments in `geminiConfig.ts` and README updated. Key absence from the client bundle was verified in T5.
 
 ## Token usage
 Summed from the session transcript and its subagent transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `<session>/subagents/*.jsonl`), one count per API response. Input is split as the API reports it: uncached input, cache writes and cache reads; their sum is the full input.
@@ -73,4 +74,4 @@ Summed from the session transcript and its subagent transcripts (`~/.claude/proj
 | Stage 2 (T5) | 19:23:32Z to 19:31:25Z | 68 | 149,268 | 4,783,847 | 45,017 | sonnet writer: 46 / 133,892 / 2,335,817 / 34,016 |
 
 ## Next step
-T6: with `.env.local` in place, list models with `GET /v1beta/models` (print names only), set the confirmed ids, and run one real request against `/api/meals/analyze` in `npm run dev`. Owner decisions pending: the 154 unchecked nutrition rows; the writer decisions above. Then Stage 3 (UI).
+T6 done. A first real request against `/api/meals/analyze` (a signed-in email user and a photo) is left for Stage 3, where the UI sends it. Owner decisions pending: the 154 unchecked nutrition rows; the writer decisions above. Then Stage 3 (UI).

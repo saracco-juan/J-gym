@@ -132,7 +132,7 @@ Server-only environment variables (never `NEXT_PUBLIC_`; set them in `.env.local
 | `GEMINI_MODEL_PRIMARY` | `gemini-3.5-flash-lite` |
 | `GEMINI_MODEL_FALLBACK` | `gemini-3.1-flash-lite` |
 
-The default model ids are unverified until checked with `GET /v1beta/models`. Overloaded answers (429, 503, 529) are retried after 2, 4 and 8 s, then the fallback model gets the same treatment, all inside a 50 s budget.
+The default model ids (`gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite`) were confirmed with `GET /v1beta/models` on 2026-12-11; each has its own free-tier daily quota. Overloaded answers (429, 503, 529) are retried after 2, 4 and 8 s, then the fallback model gets the same treatment, all inside a 50 s budget.
 
 Success is `200 { ok: true, name, lines, totals, model, remaining? }`. Failures are `{ ok: false, error, remaining? }`:
 

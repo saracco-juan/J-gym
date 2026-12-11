@@ -3,8 +3,8 @@
  * NEXT_PUBLIC_: Next.js would inline them into the client bundle.
  */
 
-// UNVERIFIED defaults: confirm both ids with `GET /v1beta/models` and the real key
-// before relying on them. A wrong id answers 404 and the adapter moves to the fallback.
+// Both ids were listed by `GET /v1beta/models` with the project key on 2026-12-11.
+// If Google retires one, a wrong id answers 404 and the adapter moves to the fallback.
 export const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 
