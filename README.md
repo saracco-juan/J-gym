@@ -80,6 +80,7 @@ Requirements: Node 20+ and a Supabase project (the free tier works).
    | `0006_delete_account.sql` | `delete_own_account()`, the function behind "Eliminar cuenta" |
    | `0007_day_overrides.sql` | `day_overrides` (the days swapped in "Esta semana", synced so every device reads the same schedule) with its Row Level Security |
    | `0008_routine_decks.sql` | saved routines: `routine_templates.slot` (a weekday is unique per user and slot), `routine_settings` (active routine and names) with its Row Level Security, and `get_shared_routine()` for copying a leaderboard player's routine |
+   | `0009_meals.sql` | `meal_entries` (saved meals) and `meal_analysis_uses` with their Row Level Security, and `reserve/consume/release_meal_analysis()` and `remaining_meal_analyses()`, the atomic limit of 7 photo analyses per user per Buenos Aires day |
 
    Run `0007` before deploying the version that syncs swapped days. Without the table the swaps still work on the device, but their writes wait in the outbox, retrying, until it exists.
 
