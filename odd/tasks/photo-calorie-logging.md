@@ -1,0 +1,66 @@
+# Photo calorie logging
+
+Branches: stage 1 `feat/meal-logging-core` (from local main 4ba45a3), stages 2 and 3 on their own branches, one PR each. Strict TDD on pure core logic (runner `npm test`, Jest; source: global and project CLAUDE.md).
+
+## Objective
+A user photographs a meal, optionally describes it, answers one question about hidden fats, reviews and edits the estimated ingredients, and saves the meal. Up to 7 photo analyses per user per day. Saved meals can be reused with no AI call.
+
+## Problem and why
+Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for calories directly gave ~97 kcal mean error per dish. Asking for ingredients and grams, computing calories from a nutrition table and letting the user report oil gave ~72 kcal. Hidden fats cannot be inferred from a photo, so the model must not guess them.
+
+## Scope
+- Photo analysis through a server Route Handler that holds the Gemini key (never in the client).
+- Daily limit of 7 analyses per user, enforced in Postgres, per calendar day in America/Argentina/Buenos_Aires. Failed AI calls do not consume a use.
+- Reusing a saved meal makes no AI call and does not count.
+- Nutrition table as versioned data (JSON), each row with its source (USDA FoodData Central or ARGENFOODS).
+- Manual entry when both models are exhausted or failing.
+
+## Constraints and decisions (approved 2026-12-11)
+- Saving meals is online only (`saveOnline` pattern), like other non-workout edits.
+- Only email users can analyze photos; anonymous accounts cannot.
+- Calories are never published to the leaderboard.
+- Prompt carries only the image, the description and the fat answer: no names, emails or user ids.
+- Model ids live in env config; default `gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite`, both unverified until `GET /v1beta/models` is run with the key.
+- Writer subagents use the `sonnet` model; one writer at a time.
+- Delivery strategy: one PR per stage (`ask-on-risk`); the nutrition JSON is data and inflates line counts.
+- Project rules: pure logic in `src/core`, UI never touches Supabase, no `any`, components under ~200 lines, migrations idempotent and applied by hand by the owner.
+
+## Tasks
+### Stage 1: core, data, migration (branch `feat/meal-logging-core`)
+- [x] T1 Core `src/core/nutrition/`: types, fat answer to ingredient line, defensive Gemini response parsing (skip `thought` parts, invalid JSON, positive grams, 0-3000 g total), kcal and macro calculation from the table, unmatched ingredients flagged with the model's own kcal estimate. Strict TDD. Route: delegated writer (multi-file).
+- [x] T2 Core quota rules: Buenos Aires calendar day key, remaining uses, day rollover. Strict TDD. Route: same writer.
+- [x] T3 Nutrition table JSON (~150-250 foods incl. Argentine foods) with per-100 g kcal/protein/carbs/fat and a source per row; rows that could not be checked against a source are marked. Schema validated by a test. Route: same writer.
+- [x] T4 Migration `0009_meals.sql`: `meal_entries` table with RLS, analysis-use table, `reserve/consume/release_meal_analysis` SECURITY DEFINER functions (atomic, 7/day, Buenos Aires day, anonymous rejected, stale reservations expire), mapper in `src/core/mappers`, README migrations row. Route: same writer.
+### Stage 2: API and quota (later branch)
+- [ ] T5 Route Handler `POST /api/meals/analyze`: auth, reserve use, Gemini call with 2/4/8 s retry and model fallback, release on failure, typed errors.
+- [ ] T6 Verify model ids with `GET /v1beta/models`; key absent from the client bundle.
+### Stage 3: UI (later branch)
+- [ ] T7 `/meals` screen: capture and downscale, fat question, review and edit, save, daily total, remaining uses, reuse, first-use privacy notice, manual entry.
+
+## Acceptance
+- Photograph, answer the fat question, review/edit, save; the daily total updates.
+- The 8th analysis of the day is rejected by the server with a clear message; reuse still works.
+- API key not in the client bundle or the repository.
+- Quota exhaustion and model failures fall back to manual entry, not a crash.
+- Tests cover quota (day rollover, failed calls), parsing (thought parts, invalid JSON) and calorie calculation.
+
+## Checks
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` at each task closure.
+
+## Progress and evidence
+- 2026-12-11: plan approved; branch `feat/meal-logging-core` created from local main 4ba45a3 (remote not fetched). Forecast: stage 1 ~700 lines (~300 of them nutrition JSON).
+- 2026-12-11: T1-T4 by one sonnet writer. RED observed for all 9 new suites ("Cannot find module '../<name>'"); two real failures fixed during GREEN (stale reservation at exactly 5 minutes, 6 redundant aliases). GREEN: 85 new tests. Commits 171b28c `feat(nutrition): ...` and a99678d `feat(db): ...`. Actual size: ~1,480 authored lines (about half tests) plus 2,862 lines of nutrition JSON, well above the forecast; still one PR for stage 1 as agreed.
+- Nutrition table: 233 rows, 79 verified against USDA FDC SR Legacy (id in `source`), 154 `verified: false` (all Argentine dishes among them). DEMO_KEY allows 10 requests/hour. Mate is per 100 ml, sweet assumes 5 g sugar per 200 ml. Beer and wine left out (alcohol energy fails the macro check).
+- Decisions settled by the writer: Spanish food names and fat labels; reservation stale at exactly 5 minutes; consume/release idempotent and return boolean; `reserve` raises `anonymous_not_allowed` (42501) and `daily_limit_reached` (P0001); `remaining_meal_analyses()` returns 0 for anonymous users; `meal_analysis_uses` revokes default Supabase write grants.
+- Checks (parent, after commit prep): `npm run typecheck` clean, `npm run lint` clean, `npm test` 80 suites / 959 tests passed, `npm run build` succeeded. `0009_meals.sql` not executed (no Postgres here): pending owner run in the Supabase SQL editor.
+
+## Token usage
+Summed from the session transcript and its subagent transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `<session>/subagents/*.jsonl`), one count per API response. Input is split as the API reports it: uncached input, cache writes and cache reads; their sum is the full input.
+
+| Phase | Window (UTC) | Input uncached | Cache write | Cache read | Output | Subagent share |
+|---|---|---|---|---|---|---|
+| Exploration and planning | until 2026-12-11T18:25:02Z | 36 | 86,490 | 1,927,709 | 14,654 | none |
+| Stage 1 (T1-T4) | 18:25:02Z to 18:43:17Z | 72 | 202,675 | 4,695,378 | 79,151 | sonnet writer: 56 / 185,267 / 3,607,098 / 71,127 |
+
+## Next step
+Owner: run `0009_meals.sql` in the Supabase SQL editor and decide how to verify the 154 unchecked nutrition rows (free FDC key or bulk dataset; ARGENFOODS for Argentine dishes). Then Stage 2 (T5, T6), which needs `GEMINI_API_KEY` in `.env.local`.
