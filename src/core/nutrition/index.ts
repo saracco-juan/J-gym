@@ -36,4 +36,17 @@ export {
     RESERVATION_TTL_MINUTES,
 } from "./quota";
 export type { AnalysisUse, AnalysisUseStatus, ReserveResult } from "./quota";
-export { NUTRITION_TABLE, NUTRITION_TABLE_NAMES } from "./table";
+export { analyzeMeal } from "./analyze-meal";
+export type {
+    AnalysisLogger,
+    AnalysisQuota,
+    AnalyzeMealDeps,
+    AnalyzeMealError,
+    AnalyzeMealInput,
+    AnalyzeMealResult,
+    QuotaReservation,
+    VisionModel,
+    VisionModelInput,
+    VisionModelResult,
+} from "./analyze-meal";
+export { NUTRITION_TABLE,NUTRITION_TABLE_NAMES } from "./table";
