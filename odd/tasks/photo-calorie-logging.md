@@ -35,7 +35,7 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - [x] T5 Route Handler `POST /api/meals/analyze`: auth, reserve use, Gemini call with 2/4/8 s retry and model fallback, release on failure, typed errors.
 - [x] T6 Verify model ids with `GET /v1beta/models`; key absent from the client bundle.
 ### Stage 3: UI (later branch)
-- [ ] T7 `/meals` screen: capture and downscale, fat question, review and edit, save, daily total, remaining uses, reuse, first-use privacy notice, manual entry.
+- [x] T7 `/meals` screen: capture and downscale, fat question, review and edit, save, daily total, remaining uses, reuse, first-use privacy notice, manual entry.
 
 ## Acceptance
 - Photograph, answer the fat question, review/edit, save; the daily total updates.
@@ -62,6 +62,10 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - Owner chose to keep the Supabase MCP: project-scoped `.mcp.json` that reads `SUPABASE_ACCESS_TOKEN` from a Windows user environment variable (no secret in the repo). Commit 76da7ec `chore(mcp): ...`.
 - Open: `.env.example` is denied to agents by permission rules; owner adds `GEMINI_API_KEY=`, `GEMINI_MODEL_PRIMARY=gemini-3.5-flash-lite`, `GEMINI_MODEL_FALLBACK=gemini-3.1-flash-lite`. `maxDuration` unverified against current Vercel docs. RPC adapter only tested with a fake client; no real end-to-end request yet. T6 needs `.env.local` with the Gemini key.
 - 2026-12-11: T6. The owner ran `list-gemini-models.mjs` (prints model names only, never the key): 51 generateContent models; `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` both present, so the defaults stand (also listed: `gemini-flash-lite-latest`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite-preview`). Comments in `geminiConfig.ts` and README updated. Key absence from the client bundle was verified in T5.
+- 2026-12-11: Stage 3 (T7) on branch `feat/meal-ui`, stacked on `feat/meal-analysis-api`, by one sonnet writer that loaded the `landing-page-design` skill and kept the app's existing tokens. Core `src/core/meals/` (editing, reuse/history, daily totals, `fitWithin` image size): RED `Cannot find module` for the 3 suites, GREEN 39 tests (one wrong test input fixed). Infrastructure: `mealEntriesRepository`, `remainingAnalyses`, `analyzeMealPhoto` with 49 tests written after the code. Presentation `src/presentation/components/meals/` (20 files, largest 149 lines), page `/meals`, dashboard "Comidas" card, user menu item, `/meals` in the protected routes, the service worker app shell and `AppShellWarmup`.
+- Writer decisions to confirm: no default fat answer ("Analizar" disabled until one is tapped); free-text foods saved as unmatched lines with typed kcal/100 g and 0 macros; AI kcal/100 g recovered from rounded line kcal (approximate); idempotent save (id generated when the review opens, duplicate key counts as saved); day key read when the screen loads.
+- Open gaps: no cancel for an in-flight analysis (leaving the screen may still consume a use); no real end-to-end run (photo -> API -> save) and no phone check (camera, EXIF orientation, 390 px layout, offline page from a production build); two `eslint-disable` lines in `PhotoPicker.tsx` (object URL effect, blob `<img>`).
+- Checks (parent): `npm run typecheck` clean, `npm run lint` clean, `npm test` 91 suites / 1113 tests passed, `npm run build` succeeded with `○ /meals` and `ƒ /api/meals/analyze`, 0 client bundle files mention `GEMINI_API_KEY` or `generativelanguage`. Writer's curl: signed-out `/meals` answers 307 to `/login`. Commits fc7008f `feat(meals): add meal editing, reuse and daily total rules`, 32ef687 `feat(meals): add meal entries repository and analysis client`, 433b807 `feat(ui): add meals screen with photo analysis, review and reuse`.
 
 ## Token usage
 Summed from the session transcript and its subagent transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `<session>/subagents/*.jsonl`), one count per API response. Input is split as the API reports it: uncached input, cache writes and cache reads; their sum is the full input.
@@ -72,6 +76,8 @@ Summed from the session transcript and its subagent transcripts (`~/.claude/proj
 | Stage 1 (T1-T4) | 18:25:02Z to 18:43:17Z | 72 | 202,675 | 4,695,378 | 79,151 | sonnet writer: 56 / 185,267 / 3,607,098 / 71,127 |
 | Supabase MCP setup and migrations 0007/0009 | 18:43:17Z to 19:23:32Z | 72 | 63,053 | 6,273,701 | 24,069 | none |
 | Stage 2 (T5) | 19:23:32Z to 19:31:25Z | 68 | 149,268 | 4,783,847 | 45,017 | sonnet writer: 46 / 133,892 / 2,335,817 / 34,016 |
+| T6 and Stage 3 (T7) | 19:31:25Z to 19:47:11Z | 120 | 254,526 | 11,729,403 | 84,452 | sonnet writer: 70 / 223,009 / 5,594,419 / 67,560 |
+| **Total so far** | until 19:47:11Z | 368 | 756,012 | 29,410,038 | 247,343 | sonnet writers: 172 / 542,168 / 11,537,334 / 172,703 |
 
 ## Next step
-T6 done. A first real request against `/api/meals/analyze` (a signed-in email user and a photo) is left for Stage 3, where the UI sends it. Owner decisions pending: the 154 unchecked nutrition rows; the writer decisions above. Then Stage 3 (UI).
+End-to-end check with the owner signed in (`npm run dev`, phone width): analyze one real photo, edit, save, reuse, delete; confirm one use consumed in `meal_analysis_uses`. Then the owner decides on the open writer decisions, the 154 unchecked nutrition rows, and pushes/opens the three stacked PRs (stage 1, 2, 3).
