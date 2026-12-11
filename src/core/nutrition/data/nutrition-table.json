@@ -1,0 +1,2863 @@
+[
+  {
+    "name": "Abadejo cocido",
+    "kcal": 86.6,
+    "protein": 19.4,
+    "carbs": 0.0,
+    "fat": 0.995,
+    "source": "USDA FoodData Central: Fish, pollock, Alaska, cooked (FDC 173726)",
+    "verified": true
+  },
+  {
+    "name": "Aceite de girasol",
+    "kcal": 884,
+    "protein": 0.0,
+    "carbs": 0.0,
+    "fat": 100,
+    "source": "USDA FoodData Central: Oil, sunflower, linoleic, (approx. 65%) (FDC 171025)",
+    "verified": true
+  },
+  {
+    "name": "Aceite de oliva",
+    "kcal": 884,
+    "protein": 0.0,
+    "carbs": 0.0,
+    "fat": 100,
+    "source": "USDA FoodData Central: Oil, olive, salad or cooking (FDC 171413)",
+    "verified": true
+  },
+  {
+    "name": "Aceite vegetal",
+    "kcal": 884,
+    "protein": 0.0,
+    "carbs": 0.0,
+    "fat": 100,
+    "source": "USDA FoodData Central: Oil, soybean, salad or cooking (FDC 171411)",
+    "verified": true,
+    "aliases": [
+      "aceite",
+      "aceite de cocina"
+    ]
+  },
+  {
+    "name": "Acelga cocida",
+    "kcal": 20,
+    "protein": 1.9,
+    "carbs": 4.1,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "acelga"
+    ]
+  },
+  {
+    "name": "Agua",
+    "kcal": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Ajo",
+    "kcal": 149,
+    "protein": 6.36,
+    "carbs": 33.1,
+    "fat": 0.5,
+    "source": "USDA FoodData Central: Garlic, raw (FDC 169230)",
+    "verified": true,
+    "aliases": [
+      "ajo crudo"
+    ]
+  },
+  {
+    "name": "Alfajor de chocolate",
+    "kcal": 420,
+    "protein": 4.5,
+    "carbs": 63,
+    "fat": 17,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "alfajor"
+    ],
+    "note": "Filled with dulce de leche, chocolate coating."
+  },
+  {
+    "name": "Alfajor de maicena",
+    "kcal": 440,
+    "protein": 4,
+    "carbs": 64,
+    "fat": 18,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "alfajor de maizena"
+    ],
+    "note": "Dulce de leche and coconut."
+  },
+  {
+    "name": "Almendras",
+    "kcal": 579,
+    "protein": 21,
+    "carbs": 22,
+    "fat": 50,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Almidón de maíz",
+    "kcal": 381,
+    "protein": 0.26,
+    "carbs": 91.3,
+    "fat": 0.05,
+    "source": "USDA FoodData Central: Cornstarch (FDC 169698)",
+    "verified": true,
+    "aliases": [
+      "maicena",
+      "fécula de maíz"
+    ]
+  },
+  {
+    "name": "Ananá",
+    "kcal": 50,
+    "protein": 0.5,
+    "carbs": 13.1,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "piña"
+    ]
+  },
+  {
+    "name": "Apio",
+    "kcal": 14,
+    "protein": 0.7,
+    "carbs": 3,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "note": "Raw."
+  },
+  {
+    "name": "Arroz blanco cocido",
+    "kcal": 130,
+    "protein": 2.38,
+    "carbs": 28.6,
+    "fat": 0.21,
+    "source": "USDA FoodData Central: Rice, white, medium-grain, enriched, cooked (FDC 168880)",
+    "verified": true,
+    "aliases": [
+      "arroz",
+      "arroz hervido"
+    ]
+  },
+  {
+    "name": "Arroz integral cocido",
+    "kcal": 123,
+    "protein": 2.74,
+    "carbs": 25.6,
+    "fat": 0.97,
+    "source": "USDA FoodData Central: Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program) (FDC 169704)",
+    "verified": true
+  },
+  {
+    "name": "Arvejas cocidas",
+    "kcal": 84,
+    "protein": 5.4,
+    "carbs": 15.6,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "guisantes cocidos",
+      "arvejas"
+    ]
+  },
+  {
+    "name": "Arvejas frescas crudas",
+    "kcal": 81.0,
+    "protein": 5.42,
+    "carbs": 14.4,
+    "fat": 0.4,
+    "source": "USDA FoodData Central: Peas, green, raw (FDC 170419)",
+    "verified": true,
+    "aliases": [
+      "arvejas crudas",
+      "guisantes crudos"
+    ]
+  },
+  {
+    "name": "Arándanos",
+    "kcal": 57,
+    "protein": 0.7,
+    "carbs": 14.5,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Asado de tira cocido",
+    "kcal": 330,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 26,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "asado",
+      "tira de asado",
+      "costilla vacuna asada"
+    ],
+    "note": "Grilled, edible part (without bone)."
+  },
+  {
+    "name": "Atún en lata al natural",
+    "kcal": 116,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "atún al natural"
+    ],
+    "note": "Drained."
+  },
+  {
+    "name": "Atún en lata en aceite",
+    "kcal": 198,
+    "protein": 29,
+    "carbs": 0,
+    "fat": 8,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "atún en aceite"
+    ],
+    "note": "Drained."
+  },
+  {
+    "name": "Avena arrollada seca",
+    "kcal": 371,
+    "protein": 13.7,
+    "carbs": 68.2,
+    "fat": 6.87,
+    "source": "USDA FoodData Central: Cereals, QUAKER, Quick Oats, Dry (FDC 172989)",
+    "verified": true,
+    "aliases": [
+      "avena",
+      "copos de avena"
+    ]
+  },
+  {
+    "name": "Avena cocida",
+    "kcal": 71,
+    "protein": 2.5,
+    "carbs": 12,
+    "fat": 1.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "avena con agua"
+    ],
+    "note": "Cooked with water."
+  },
+  {
+    "name": "Azúcar",
+    "kcal": 387,
+    "protein": 0.0,
+    "carbs": 100,
+    "fat": 0.0,
+    "source": "USDA FoodData Central: Sugars, granulated (FDC 169655)",
+    "verified": true,
+    "aliases": [
+      "azúcar blanca",
+      "azúcar común"
+    ]
+  },
+  {
+    "name": "Bacalao cocido",
+    "kcal": 84.0,
+    "protein": 20.4,
+    "carbs": 0.0,
+    "fat": 0.25,
+    "source": "USDA FoodData Central: Fish, cod, Pacific, cooked (FDC 175178)",
+    "verified": true
+  },
+  {
+    "name": "Banana",
+    "kcal": 89.0,
+    "protein": 1.09,
+    "carbs": 22.8,
+    "fat": 0.33,
+    "source": "USDA FoodData Central: Bananas, raw (FDC 173944)",
+    "verified": true,
+    "aliases": [
+      "plátano",
+      "banano"
+    ]
+  },
+  {
+    "name": "Batata al horno",
+    "kcal": 90,
+    "protein": 2,
+    "carbs": 21,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "boniato al horno",
+      "camote al horno"
+    ]
+  },
+  {
+    "name": "Batata hervida",
+    "kcal": 76,
+    "protein": 1.4,
+    "carbs": 17.7,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "boniato hervido",
+      "camote hervido"
+    ]
+  },
+  {
+    "name": "Berenjena cocida",
+    "kcal": 35,
+    "protein": 0.8,
+    "carbs": 8.7,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "berenjena"
+    ],
+    "note": "Cooked without added fat."
+  },
+  {
+    "name": "Bife de chorizo cocido",
+    "kcal": 270,
+    "protein": 27,
+    "carbs": 0,
+    "fat": 18,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "bife de chorizo",
+      "bife ancho"
+    ],
+    "note": "Grilled."
+  },
+  {
+    "name": "Bizcochitos de grasa",
+    "kcal": 470,
+    "protein": 9,
+    "carbs": 58,
+    "fat": 22,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "bizcochitos",
+      "bizcochos de grasa"
+    ]
+  },
+  {
+    "name": "Bondiola de cerdo cocida",
+    "kcal": 270,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 19,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "bondiola"
+    ],
+    "note": "Pork shoulder, cooked."
+  },
+  {
+    "name": "Brócoli cocido",
+    "kcal": 35.0,
+    "protein": 2.38,
+    "carbs": 7.18,
+    "fat": 0.41,
+    "source": "USDA FoodData Central: Broccoli, cooked, boiled, drained, without salt (FDC 169967)",
+    "verified": true,
+    "aliases": [
+      "brócoli hervido"
+    ]
+  },
+  {
+    "name": "Café con leche con azúcar",
+    "kcal": 37,
+    "protein": 1.7,
+    "carbs": 5.3,
+    "fat": 1,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "café con leche"
+    ],
+    "note": "Per 100 ml, about 1 teaspoon of sugar per 200 ml."
+  },
+  {
+    "name": "Café negro sin azúcar",
+    "kcal": 1,
+    "protein": 0.1,
+    "carbs": 0,
+    "fat": 0,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "café"
+    ],
+    "note": "Per 100 ml."
+  },
+  {
+    "name": "Calabacín grillado sin aceite",
+    "kcal": 17,
+    "protein": 1.2,
+    "carbs": 3.1,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Camarones cocidos",
+    "kcal": 99.0,
+    "protein": 24.0,
+    "carbs": 0.2,
+    "fat": 0.28,
+    "source": "USDA FoodData Central: Crustaceans, shrimp, cooked (FDC 175180)",
+    "verified": true,
+    "aliases": [
+      "langostinos cocidos",
+      "gambas cocidas"
+    ]
+  },
+  {
+    "name": "Canelones de carne y verdura",
+    "kcal": 180,
+    "protein": 9,
+    "carbs": 17,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "canelones con salsa"
+    ],
+    "note": "With tomato sauce."
+  },
+  {
+    "name": "Carne de cordero picada cocida",
+    "kcal": 283,
+    "protein": 24.8,
+    "carbs": 0.0,
+    "fat": 19.6,
+    "source": "USDA FoodData Central: Lamb, ground, cooked, broiled (FDC 172544)",
+    "verified": true,
+    "aliases": [
+      "cordero picado"
+    ]
+  },
+  {
+    "name": "Carne picada vacuna cocida",
+    "kcal": 240,
+    "protein": 25.1,
+    "carbs": 0.62,
+    "fat": 14.5,
+    "source": "USDA FoodData Central: Beef, ground, unspecified fat content, cooked (FDC 172161)",
+    "verified": true,
+    "aliases": [
+      "carne picada",
+      "carne molida"
+    ]
+  },
+  {
+    "name": "Castañas de cajú",
+    "kcal": 553,
+    "protein": 18,
+    "carbs": 30,
+    "fat": 44,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "anacardos"
+    ]
+  },
+  {
+    "name": "Cebolla cruda",
+    "kcal": 40.0,
+    "protein": 1.1,
+    "carbs": 9.34,
+    "fat": 0.1,
+    "source": "USDA FoodData Central: Onions, raw (FDC 170000)",
+    "verified": true,
+    "aliases": [
+      "cebolla"
+    ]
+  },
+  {
+    "name": "Cereales de desayuno de maíz",
+    "kcal": 357,
+    "protein": 7.5,
+    "carbs": 84,
+    "fat": 0.4,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "corn flakes",
+      "copos de maíz"
+    ]
+  },
+  {
+    "name": "Cerezas",
+    "kcal": 63,
+    "protein": 1,
+    "carbs": 16,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "cereza"
+    ]
+  },
+  {
+    "name": "Champiñones crudos",
+    "kcal": 22.0,
+    "protein": 3.09,
+    "carbs": 3.26,
+    "fat": 0.34,
+    "source": "USDA FoodData Central: Mushrooms, white, raw (FDC 169251)",
+    "verified": true,
+    "aliases": [
+      "hongos",
+      "champiñones"
+    ]
+  },
+  {
+    "name": "Chauchas cocidas",
+    "kcal": 35,
+    "protein": 1.9,
+    "carbs": 7.9,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "judías verdes cocidas",
+      "chauchas hervidas"
+    ]
+  },
+  {
+    "name": "Chauchas crudas",
+    "kcal": 31.0,
+    "protein": 1.83,
+    "carbs": 6.97,
+    "fat": 0.22,
+    "source": "USDA FoodData Central: Beans, snap, green, raw (FDC 169961)",
+    "verified": true,
+    "aliases": [
+      "judías verdes crudas",
+      "ejotes crudos"
+    ]
+  },
+  {
+    "name": "Chinchulines cocidos",
+    "kcal": 220,
+    "protein": 16,
+    "carbs": 0,
+    "fat": 17,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "chinchulín"
+    ],
+    "note": "Grilled small intestine."
+  },
+  {
+    "name": "Choclo cocido",
+    "kcal": 96,
+    "protein": 3.4,
+    "carbs": 21,
+    "fat": 1.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "maíz cocido",
+      "choclo",
+      "elote cocido"
+    ],
+    "note": "Boiled, kernels."
+  },
+  {
+    "name": "Chocolate con leche",
+    "kcal": 535,
+    "protein": 7.65,
+    "carbs": 59.4,
+    "fat": 29.7,
+    "source": "USDA FoodData Central: Candies, milk chocolate (FDC 167587)",
+    "verified": true,
+    "aliases": [
+      "chocolate"
+    ]
+  },
+  {
+    "name": "Choripán",
+    "kcal": 300,
+    "protein": 12,
+    "carbs": 25,
+    "fat": 17,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "Chorizo in a bread roll, no sauce; whole sandwich."
+  },
+  {
+    "name": "Chorizo parrillero cocido",
+    "kcal": 340,
+    "protein": 17,
+    "carbs": 2,
+    "fat": 29,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "chorizo",
+      "chorizo a la parrilla",
+      "chori"
+    ],
+    "note": "Grilled pork and beef sausage."
+  },
+  {
+    "name": "Ciruela",
+    "kcal": 46,
+    "protein": 0.7,
+    "carbs": 11.4,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Coliflor cocida",
+    "kcal": 23,
+    "protein": 1.8,
+    "carbs": 4.1,
+    "fat": 0.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "coliflor hervida",
+      "coliflor"
+    ]
+  },
+  {
+    "name": "Costilla de cerdo cocida",
+    "kcal": 290,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 22,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "costillitas de cerdo",
+      "ribs de cerdo"
+    ],
+    "note": "Cooked, edible part."
+  },
+  {
+    "name": "Crema de leche",
+    "kcal": 340,
+    "protein": 2,
+    "carbs": 3,
+    "fat": 36,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "crema",
+      "crema para batir"
+    ]
+  },
+  {
+    "name": "Crema de maní",
+    "kcal": 588,
+    "protein": 25,
+    "carbs": 20,
+    "fat": 50,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "manteca de maní"
+    ]
+  },
+  {
+    "name": "Croissant de manteca",
+    "kcal": 406,
+    "protein": 8.2,
+    "carbs": 45.8,
+    "fat": 21.0,
+    "source": "USDA FoodData Central: Croissants, butter (FDC 174987)",
+    "verified": true
+  },
+  {
+    "name": "Cuscús cocido",
+    "kcal": 112,
+    "protein": 3.8,
+    "carbs": 23.2,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Dulce de leche",
+    "kcal": 320,
+    "protein": 6,
+    "carbs": 55,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "dulce de leche repostero",
+      "dulce de leche clásico"
+    ],
+    "note": "Spread."
+  },
+  {
+    "name": "Durazno",
+    "kcal": 39.0,
+    "protein": 0.91,
+    "carbs": 9.54,
+    "fat": 0.25,
+    "source": "USDA FoodData Central: Peaches, yellow, raw (FDC 169928)",
+    "verified": true,
+    "aliases": [
+      "melocotón"
+    ]
+  },
+  {
+    "name": "Dátiles",
+    "kcal": 282,
+    "protein": 2.5,
+    "carbs": 75,
+    "fat": 0.4,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "dátil"
+    ],
+    "note": "Dried."
+  },
+  {
+    "name": "Empanada de carne",
+    "kcal": 335,
+    "protein": 11.3,
+    "carbs": 31.2,
+    "fat": 18.4,
+    "source": "USDA FoodData Central: Restaurant, Latino, empanadas, beef, prepared (FDC 167660)",
+    "verified": true,
+    "aliases": [
+      "empanada criolla",
+      "empanada de carne cortada a cuchillo"
+    ]
+  },
+  {
+    "name": "Empanada de humita",
+    "kcal": 230,
+    "protein": 6,
+    "carbs": 30,
+    "fat": 9,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "empanada de choclo"
+    ],
+    "note": "Baked."
+  },
+  {
+    "name": "Empanada de jamón y queso",
+    "kcal": 290,
+    "protein": 12,
+    "carbs": 28,
+    "fat": 14,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "empanada de jamon y queso al horno"
+    ],
+    "note": "Baked."
+  },
+  {
+    "name": "Empanada de pollo",
+    "kcal": 260,
+    "protein": 11,
+    "carbs": 27,
+    "fat": 11,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "Baked."
+  },
+  {
+    "name": "Empanada de verdura",
+    "kcal": 250,
+    "protein": 7,
+    "carbs": 29,
+    "fat": 11,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "empanada de acelga",
+      "empanada de espinaca"
+    ],
+    "note": "Baked."
+  },
+  {
+    "name": "Ensalada de frutas",
+    "kcal": 55,
+    "protein": 0.6,
+    "carbs": 14,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "note": "Without syrup."
+  },
+  {
+    "name": "Ensalada mixta",
+    "kcal": 15,
+    "protein": 0.9,
+    "carbs": 3,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "ensalada de lechuga y tomate"
+    ],
+    "note": "Lettuce and tomato, no dressing."
+  },
+  {
+    "name": "Ensalada rusa",
+    "kcal": 140,
+    "protein": 2,
+    "carbs": 12,
+    "fat": 9.5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "ensalada de papa y zanahoria con mayonesa"
+    ],
+    "note": "Potato, carrot, peas and mayonnaise."
+  },
+  {
+    "name": "Entraña cocida",
+    "kcal": 250,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 16,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "entraña a la parrilla"
+    ],
+    "note": "Grilled skirt steak."
+  },
+  {
+    "name": "Espinaca cocida",
+    "kcal": 23.0,
+    "protein": 2.97,
+    "carbs": 3.75,
+    "fat": 0.26,
+    "source": "USDA FoodData Central: Spinach, cooked, boiled, drained, without salt (FDC 168463)",
+    "verified": true
+  },
+  {
+    "name": "Espinaca cruda",
+    "kcal": 23.0,
+    "protein": 2.86,
+    "carbs": 3.63,
+    "fat": 0.39,
+    "source": "USDA FoodData Central: Spinach, raw (FDC 168462)",
+    "verified": true
+  },
+  {
+    "name": "Factura",
+    "kcal": 400,
+    "protein": 7,
+    "carbs": 50,
+    "fat": 19,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "factura de panadería",
+      "vigilante",
+      "bolita de fraile",
+      "cañoncito"
+    ],
+    "note": "Generic pastry; fillings vary."
+  },
+  {
+    "name": "Fainá",
+    "kcal": 190,
+    "protein": 7,
+    "carbs": 22,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "fainá de garbanzos"
+    ]
+  },
+  {
+    "name": "Fideos al huevo cocidos",
+    "kcal": 138,
+    "protein": 4.54,
+    "carbs": 25.2,
+    "fat": 2.07,
+    "source": "USDA FoodData Central: Noodles, egg, enriched, cooked (FDC 169732)",
+    "verified": true,
+    "aliases": [
+      "tallarines al huevo cocidos"
+    ]
+  },
+  {
+    "name": "Fideos cocidos",
+    "kcal": 158,
+    "protein": 5.8,
+    "carbs": 31,
+    "fat": 0.9,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pasta cocida",
+      "tallarines",
+      "spaghetti cocido",
+      "fideos hervidos",
+      "pasta"
+    ],
+    "note": "Boiled wheat pasta, no sauce."
+  },
+  {
+    "name": "Fideos con salsa boloñesa",
+    "kcal": 160,
+    "protein": 8,
+    "carbs": 20,
+    "fat": 5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "fideos con boloñesa",
+      "pasta boloñesa"
+    ]
+  },
+  {
+    "name": "Fideos con salsa de tomate",
+    "kcal": 150,
+    "protein": 5,
+    "carbs": 27,
+    "fat": 2.5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pasta con tuco",
+      "fideos con tuco"
+    ]
+  },
+  {
+    "name": "Flan casero",
+    "kcal": 140,
+    "protein": 4,
+    "carbs": 22,
+    "fat": 4,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "flan"
+    ],
+    "note": "Plain flan, no topping."
+  },
+  {
+    "name": "Frutillas",
+    "kcal": 32,
+    "protein": 0.7,
+    "carbs": 7.7,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "frutilla",
+      "fresas"
+    ]
+  },
+  {
+    "name": "Fugazzeta",
+    "kcal": 280,
+    "protein": 11,
+    "carbs": 31,
+    "fat": 12,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pizza fugazzeta"
+    ]
+  },
+  {
+    "name": "Galletitas de agua",
+    "kcal": 410,
+    "protein": 9.5,
+    "carbs": 74,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "galletitas saladas",
+      "galletas de agua"
+    ]
+  },
+  {
+    "name": "Galletitas dulces rellenas",
+    "kcal": 480,
+    "protein": 5,
+    "carbs": 68,
+    "fat": 21,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "galletitas rellenas",
+      "galletitas de chocolate"
+    ]
+  },
+  {
+    "name": "Galletitas saladas tipo snack",
+    "kcal": 510,
+    "protein": 6.64,
+    "carbs": 61.3,
+    "fat": 26.4,
+    "source": "USDA FoodData Central: Crackers, standard snack-type, regular (FDC 174982)",
+    "verified": true
+  },
+  {
+    "name": "Garbanzos cocidos",
+    "kcal": 164,
+    "protein": 8.86,
+    "carbs": 27.4,
+    "fat": 2.59,
+    "source": "USDA FoodData Central: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt (FDC 173757)",
+    "verified": true,
+    "aliases": [
+      "garbanzos hervidos"
+    ]
+  },
+  {
+    "name": "Gaseosa cola",
+    "kcal": 42,
+    "protein": 0,
+    "carbs": 10.6,
+    "fat": 0,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "coca cola",
+      "gaseosa",
+      "refresco de cola"
+    ],
+    "note": "Per 100 ml."
+  },
+  {
+    "name": "Grisines",
+    "kcal": 410,
+    "protein": 11,
+    "carbs": 70,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "grissini"
+    ]
+  },
+  {
+    "name": "Guiso de lentejas",
+    "kcal": 110,
+    "protein": 6,
+    "carbs": 15,
+    "fat": 3,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "With vegetables and a little meat."
+  },
+  {
+    "name": "Hamburguesa completa con pan y aderezos",
+    "kcal": 226,
+    "protein": 11.3,
+    "carbs": 17.3,
+    "fat": 12.4,
+    "source": "USDA FoodData Central: Fast foods, hamburger; single, large patty; with condiments, vegetables and mayonnaise (FDC 173317)",
+    "verified": true,
+    "aliases": [
+      "hamburguesa completa"
+    ]
+  },
+  {
+    "name": "Hamburguesa de carne cocida",
+    "kcal": 295,
+    "protein": 23.0,
+    "carbs": 0.0,
+    "fat": 21.8,
+    "source": "USDA FoodData Central: Beef, ground, patties, frozen, cooked, broiled (FDC 169447)",
+    "verified": true,
+    "aliases": [
+      "medallón de carne",
+      "patty de carne"
+    ]
+  },
+  {
+    "name": "Harina de trigo 000",
+    "kcal": 364,
+    "protein": 10,
+    "carbs": 76,
+    "fat": 1,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "harina",
+      "harina de trigo"
+    ],
+    "note": "Raw flour."
+  },
+  {
+    "name": "Helado de chocolate",
+    "kcal": 216,
+    "protein": 3.8,
+    "carbs": 28.2,
+    "fat": 11.0,
+    "source": "USDA FoodData Central: Ice creams, chocolate (FDC 168809)",
+    "verified": true
+  },
+  {
+    "name": "Helado de crema",
+    "kcal": 207,
+    "protein": 3.5,
+    "carbs": 23.6,
+    "fat": 11.0,
+    "source": "USDA FoodData Central: Ice creams, vanilla (FDC 167575)",
+    "verified": true,
+    "aliases": [
+      "helado de vainilla",
+      "helado"
+    ]
+  },
+  {
+    "name": "Helado de frutilla",
+    "kcal": 192,
+    "protein": 3.2,
+    "carbs": 27.6,
+    "fat": 8.4,
+    "source": "USDA FoodData Central: Ice creams, strawberry (FDC 168810)",
+    "verified": true,
+    "aliases": [
+      "helado de fresa"
+    ]
+  },
+  {
+    "name": "Higo fresco",
+    "kcal": 74,
+    "protein": 0.8,
+    "carbs": 19.2,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "higos"
+    ]
+  },
+  {
+    "name": "Huevo crudo",
+    "kcal": 143,
+    "protein": 12.6,
+    "carbs": 0.72,
+    "fat": 9.51,
+    "source": "USDA FoodData Central: Egg, whole, raw, fresh (FDC 171287)",
+    "verified": true,
+    "aliases": [
+      "huevo"
+    ]
+  },
+  {
+    "name": "Huevo duro",
+    "kcal": 155,
+    "protein": 12.6,
+    "carbs": 1.12,
+    "fat": 10.6,
+    "source": "USDA FoodData Central: Egg, whole, cooked, hard-boiled (FDC 173424)",
+    "verified": true,
+    "aliases": [
+      "huevo hervido"
+    ]
+  },
+  {
+    "name": "Huevo frito",
+    "kcal": 196,
+    "protein": 13.6,
+    "carbs": 0.83,
+    "fat": 14.8,
+    "source": "USDA FoodData Central: Egg, whole, cooked, fried (FDC 173423)",
+    "verified": true
+  },
+  {
+    "name": "Huevo revuelto",
+    "kcal": 160,
+    "protein": 10.5,
+    "carbs": 1.6,
+    "fat": 12,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "huevos revueltos"
+    ],
+    "note": "Cooked with a little fat."
+  },
+  {
+    "name": "Hummus",
+    "kcal": 166,
+    "protein": 8,
+    "carbs": 14,
+    "fat": 10,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Hígado vacuno salteado",
+    "kcal": 175,
+    "protein": 26.5,
+    "carbs": 5.16,
+    "fat": 4.68,
+    "source": "USDA FoodData Central: Beef, variety meats and by-products, liver, cooked, pan-fried (FDC 168627)",
+    "verified": true,
+    "aliases": [
+      "hígado de vaca"
+    ]
+  },
+  {
+    "name": "Jamón cocido",
+    "kcal": 122,
+    "protein": 17.9,
+    "carbs": 7.27,
+    "fat": 2.37,
+    "source": "USDA FoodData Central: Ham, honey, smoked, cooked (FDC 174611)",
+    "verified": true,
+    "aliases": [
+      "jamón",
+      "fiambre de jamón"
+    ]
+  },
+  {
+    "name": "Jamón crudo",
+    "kcal": 250,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 16,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "jamón serrano",
+      "crudo"
+    ],
+    "note": "Cured ham."
+  },
+  {
+    "name": "Jugo de naranja",
+    "kcal": 45,
+    "protein": 0.7,
+    "carbs": 10.4,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "jugo exprimido de naranja"
+    ],
+    "note": "Per 100 ml."
+  },
+  {
+    "name": "Ketchup",
+    "kcal": 101,
+    "protein": 1,
+    "carbs": 27,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "salsa de tomate de paquete"
+    ]
+  },
+  {
+    "name": "Kiwi",
+    "kcal": 61,
+    "protein": 1.1,
+    "carbs": 14.7,
+    "fat": 0.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Lasaña de carne",
+    "kcal": 180,
+    "protein": 10,
+    "carbs": 15,
+    "fat": 9,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "lasagna"
+    ]
+  },
+  {
+    "name": "Leche chocolatada",
+    "kcal": 83,
+    "protein": 3.2,
+    "carbs": 10.4,
+    "fat": 3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Leche descremada",
+    "kcal": 35,
+    "protein": 3.4,
+    "carbs": 5,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "note": "Per 100 ml, about 100 g."
+  },
+  {
+    "name": "Leche entera",
+    "kcal": 61,
+    "protein": 3.2,
+    "carbs": 4.8,
+    "fat": 3.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "leche"
+    ],
+    "note": "Per 100 ml, about 100 g."
+  },
+  {
+    "name": "Lechuga",
+    "kcal": 15.0,
+    "protein": 1.36,
+    "carbs": 2.87,
+    "fat": 0.15,
+    "source": "USDA FoodData Central: Lettuce, green leaf, raw (FDC 169249)",
+    "verified": true,
+    "aliases": [
+      "lechuga criolla",
+      "lechuga mantecosa",
+      "lechuga hoja verde"
+    ]
+  },
+  {
+    "name": "Lechuga romana",
+    "kcal": 17.0,
+    "protein": 1.23,
+    "carbs": 3.29,
+    "fat": 0.3,
+    "source": "USDA FoodData Central: Lettuce, cos or romaine, raw (FDC 169247)",
+    "verified": true,
+    "aliases": [
+      "lechuga repollada"
+    ]
+  },
+  {
+    "name": "Lengua vacuna hervida",
+    "kcal": 284,
+    "protein": 19.3,
+    "carbs": 0.0,
+    "fat": 22.3,
+    "source": "USDA FoodData Central: Beef, variety meats and by-products, tongue, cooked, simmered (FDC 170598)",
+    "verified": true
+  },
+  {
+    "name": "Lentejas cocidas",
+    "kcal": 116,
+    "protein": 9.02,
+    "carbs": 20.1,
+    "fat": 0.38,
+    "source": "USDA FoodData Central: Lentils, mature seeds, cooked, boiled, without salt (FDC 172421)",
+    "verified": true,
+    "aliases": [
+      "lentejas hervidas"
+    ]
+  },
+  {
+    "name": "Locro",
+    "kcal": 130,
+    "protein": 6,
+    "carbs": 13,
+    "fat": 6,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Lomo de cerdo asado",
+    "kcal": 209,
+    "protein": 28.6,
+    "carbs": 0.0,
+    "fat": 9.63,
+    "source": "USDA FoodData Central: Pork, fresh, loin, whole, separable lean only, cooked, roasted (FDC 168233)",
+    "verified": true,
+    "aliases": [
+      "carré de cerdo asado",
+      "solomillo de cerdo asado"
+    ]
+  },
+  {
+    "name": "Lomo vacuno cocido",
+    "kcal": 200,
+    "protein": 28,
+    "carbs": 0,
+    "fat": 9,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "lomo",
+      "lomo a la plancha"
+    ],
+    "note": "Grilled tenderloin."
+  },
+  {
+    "name": "Mandarina",
+    "kcal": 53,
+    "protein": 0.8,
+    "carbs": 13.3,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Mango",
+    "kcal": 60,
+    "protein": 0.8,
+    "carbs": 15,
+    "fat": 0.4,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Manteca",
+    "kcal": 717,
+    "protein": 0.85,
+    "carbs": 0.06,
+    "fat": 81.1,
+    "source": "USDA FoodData Central: Butter, salted (FDC 173410)",
+    "verified": true,
+    "aliases": [
+      "mantequilla"
+    ]
+  },
+  {
+    "name": "Manzana",
+    "kcal": 52,
+    "protein": 0.3,
+    "carbs": 13.8,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "manzana roja",
+      "manzana verde"
+    ],
+    "note": "With skin."
+  },
+  {
+    "name": "Maní tostado salado",
+    "kcal": 579,
+    "protein": 28.0,
+    "carbs": 17.4,
+    "fat": 49.0,
+    "source": "USDA FoodData Central: Peanuts, spanish, oil-roasted, with salt (FDC 172431)",
+    "verified": true,
+    "aliases": [
+      "cacahuate tostado salado"
+    ]
+  },
+  {
+    "name": "Margarina",
+    "kcal": 717,
+    "protein": 0.2,
+    "carbs": 0.7,
+    "fat": 80.7,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Matambre vacuno cocido",
+    "kcal": 230,
+    "protein": 28,
+    "carbs": 0,
+    "fat": 13,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "matambre a la parrilla",
+      "matambre"
+    ],
+    "note": "Grilled or baked, without filling."
+  },
+  {
+    "name": "Mate cebado amargo",
+    "kcal": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "mate",
+      "mate sin azúcar",
+      "mate cocido sin azúcar"
+    ],
+    "note": "Per 100 ml of infusion (grams of water ~ ml). Negligible energy."
+  },
+  {
+    "name": "Mate cebado con azúcar",
+    "kcal": 10,
+    "protein": 0,
+    "carbs": 2.5,
+    "fat": 0,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "mate dulce",
+      "mate con azúcar"
+    ],
+    "note": "Per 100 ml of infusion, assuming about 1 teaspoon (5 g) of sugar per 200 ml; scale grams by the ml actually drunk."
+  },
+  {
+    "name": "Mayonesa",
+    "kcal": 680,
+    "protein": 0.96,
+    "carbs": 0.57,
+    "fat": 74.8,
+    "source": "USDA FoodData Central: Salad dressing, mayonnaise, regular (FDC 171009)",
+    "verified": true
+  },
+  {
+    "name": "Medialuna de grasa",
+    "kcal": 400,
+    "protein": 9,
+    "carbs": 50,
+    "fat": 18,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "medialuna salada"
+    ],
+    "note": "Argentine croissant, lard."
+  },
+  {
+    "name": "Medialuna de manteca",
+    "kcal": 410,
+    "protein": 8,
+    "carbs": 46,
+    "fat": 21,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "medialuna"
+    ],
+    "note": "Argentine croissant, butter."
+  },
+  {
+    "name": "Melón",
+    "kcal": 34,
+    "protein": 0.8,
+    "carbs": 8.2,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Merluza al horno",
+    "kcal": 100,
+    "protein": 21,
+    "carbs": 0,
+    "fat": 1.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "merluza",
+      "merluza a la plancha",
+      "filet de merluza"
+    ],
+    "note": "Baked or grilled hake."
+  },
+  {
+    "name": "Merluza rebozada frita",
+    "kcal": 230,
+    "protein": 13,
+    "carbs": 15,
+    "fat": 13,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "merluza empanada",
+      "filet de merluza rebozado"
+    ],
+    "note": "Breaded, fried."
+  },
+  {
+    "name": "Mermelada",
+    "kcal": 250,
+    "protein": 0.4,
+    "carbs": 62,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "dulce de frutas"
+    ]
+  },
+  {
+    "name": "Miel",
+    "kcal": 304,
+    "protein": 0.3,
+    "carbs": 82.4,
+    "fat": 0.0,
+    "source": "USDA FoodData Central: Honey (FDC 169640)",
+    "verified": true
+  },
+  {
+    "name": "Milanesa de carne vacuna al horno",
+    "kcal": 235,
+    "protein": 22,
+    "carbs": 14,
+    "fat": 10,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "milanesa de ternera al horno",
+      "milanesa al horno"
+    ],
+    "note": "Breaded, baked."
+  },
+  {
+    "name": "Milanesa de carne vacuna frita",
+    "kcal": 290,
+    "protein": 20,
+    "carbs": 15,
+    "fat": 17,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "milanesa de ternera frita",
+      "milanesa de vaca frita",
+      "milanesa frita"
+    ],
+    "note": "Breaded, fried in oil."
+  },
+  {
+    "name": "Milanesa de pollo al horno",
+    "kcal": 220,
+    "protein": 22,
+    "carbs": 14,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "suprema al horno",
+      "suprema de pollo al horno"
+    ],
+    "note": "Breaded, baked."
+  },
+  {
+    "name": "Milanesa de pollo frita",
+    "kcal": 280,
+    "protein": 20,
+    "carbs": 16,
+    "fat": 15,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "suprema frita",
+      "suprema de pollo frita"
+    ],
+    "note": "Breaded, fried in oil."
+  },
+  {
+    "name": "Milanesa de soja",
+    "kcal": 230,
+    "protein": 14,
+    "carbs": 20,
+    "fat": 10,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "milanesa de soja frita"
+    ],
+    "note": "Fried."
+  },
+  {
+    "name": "Milanesa napolitana",
+    "kcal": 260,
+    "protein": 18,
+    "carbs": 11,
+    "fat": 15,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "milanesa a la napolitana"
+    ],
+    "note": "Milanesa with tomato sauce, ham and cheese."
+  },
+  {
+    "name": "Mollejas cocidas",
+    "kcal": 190,
+    "protein": 17,
+    "carbs": 0,
+    "fat": 13,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "molleja",
+      "mollejas a la parrilla"
+    ],
+    "note": "Grilled sweetbread."
+  },
+  {
+    "name": "Morcilla cocida",
+    "kcal": 300,
+    "protein": 13,
+    "carbs": 8,
+    "fat": 24,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "morcilla",
+      "morcilla criolla"
+    ],
+    "note": "Argentine blood sausage."
+  },
+  {
+    "name": "Morrón rojo",
+    "kcal": 31,
+    "protein": 1,
+    "carbs": 6,
+    "fat": 0.3,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pimiento rojo",
+      "morrón"
+    ],
+    "note": "Raw."
+  },
+  {
+    "name": "Morrón verde",
+    "kcal": 20,
+    "protein": 0.9,
+    "carbs": 4.6,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pimiento verde"
+    ],
+    "note": "Raw."
+  },
+  {
+    "name": "Mortadela",
+    "kcal": 311,
+    "protein": 12,
+    "carbs": 3,
+    "fat": 28,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Muslo de pollo asado sin piel",
+    "kcal": 209,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 11,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pata muslo sin piel"
+    ],
+    "note": "Roasted thigh, meat only."
+  },
+  {
+    "name": "Nalga vacuna cocida",
+    "kcal": 190,
+    "protein": 30,
+    "carbs": 0,
+    "fat": 7,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "cuadril cocido",
+      "nalga",
+      "cuadril"
+    ],
+    "note": "Lean cut, cooked."
+  },
+  {
+    "name": "Naranja",
+    "kcal": 49.0,
+    "protein": 1.04,
+    "carbs": 11.9,
+    "fat": 0.3,
+    "source": "USDA FoodData Central: Oranges, raw, California, valencias (FDC 169916)",
+    "verified": true
+  },
+  {
+    "name": "Nueces",
+    "kcal": 654,
+    "protein": 15,
+    "carbs": 14,
+    "fat": 65,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Omelette de jamón y queso",
+    "kcal": 190,
+    "protein": 13,
+    "carbs": 2,
+    "fat": 14,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "omelette",
+      "tortilla de huevo"
+    ]
+  },
+  {
+    "name": "Palta",
+    "kcal": 160,
+    "protein": 2.0,
+    "carbs": 8.53,
+    "fat": 14.7,
+    "source": "USDA FoodData Central: Avocados, raw, all commercial varieties (FDC 171705)",
+    "verified": true,
+    "aliases": [
+      "aguacate"
+    ]
+  },
+  {
+    "name": "Pan de miga",
+    "kcal": 270,
+    "protein": 8.5,
+    "carbs": 50,
+    "fat": 3.5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pan de sándwich de miga"
+    ],
+    "note": "Crustless sandwich bread."
+  },
+  {
+    "name": "Pan dulce de levadura",
+    "kcal": 367,
+    "protein": 9.42,
+    "carbs": 56.4,
+    "fat": 11.6,
+    "source": "USDA FoodData Central: Bread, pan dulce, sweet yeast bread (FDC 167935)",
+    "verified": true
+  },
+  {
+    "name": "Pan francés",
+    "kcal": 272,
+    "protein": 10.8,
+    "carbs": 51.9,
+    "fat": 2.42,
+    "source": "USDA FoodData Central: Bread, french or vienna (includes sourdough) (FDC 172675)",
+    "verified": true,
+    "aliases": [
+      "pan flauta",
+      "pan de panadería"
+    ]
+  },
+  {
+    "name": "Pan integral",
+    "kcal": 252,
+    "protein": 12.4,
+    "carbs": 42.7,
+    "fat": 3.5,
+    "source": "USDA FoodData Central: Bread, whole-wheat, commercially prepared (FDC 172688)",
+    "verified": true,
+    "aliases": [
+      "pan de salvado",
+      "pan de molde integral"
+    ]
+  },
+  {
+    "name": "Pan lactal blanco",
+    "kcal": 266,
+    "protein": 8.85,
+    "carbs": 49.4,
+    "fat": 3.33,
+    "source": "USDA FoodData Central: Bread, white, commercially prepared (includes soft bread crumbs) (FDC 174924)",
+    "verified": true,
+    "aliases": [
+      "pan de molde",
+      "pan blanco"
+    ]
+  },
+  {
+    "name": "Pan rallado",
+    "kcal": 385,
+    "protein": 13,
+    "carbs": 72,
+    "fat": 5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "rebozador"
+    ]
+  },
+  {
+    "name": "Panceta ahumada frita",
+    "kcal": 540,
+    "protein": 37,
+    "carbs": 1,
+    "fat": 42,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "panceta",
+      "bacon",
+      "tocino"
+    ],
+    "note": "Fried, crisp."
+  },
+  {
+    "name": "Pancho con pan",
+    "kcal": 270,
+    "protein": 10,
+    "carbs": 24,
+    "fat": 15,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pancho",
+      "hot dog",
+      "panchuque"
+    ],
+    "note": "Sausage in bread, no toppings."
+  },
+  {
+    "name": "Papa al horno",
+    "kcal": 93,
+    "protein": 2.5,
+    "carbs": 21,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "papa al horno con piel",
+      "papas al horno"
+    ]
+  },
+  {
+    "name": "Papa cruda",
+    "kcal": 58.0,
+    "protein": 2.57,
+    "carbs": 12.4,
+    "fat": 0.1,
+    "source": "USDA FoodData Central: Potatoes, raw, skin (FDC 170032)",
+    "verified": true,
+    "aliases": [
+      "patata cruda"
+    ]
+  },
+  {
+    "name": "Papa hervida",
+    "kcal": 87,
+    "protein": 1.9,
+    "carbs": 20,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "patata hervida",
+      "papas hervidas"
+    ]
+  },
+  {
+    "name": "Papas fritas",
+    "kcal": 312,
+    "protein": 3.4,
+    "carbs": 41,
+    "fat": 15,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "papas fritas caseras",
+      "papas fritas de freidora",
+      "patatas fritas"
+    ],
+    "note": "As eaten, fried."
+  },
+  {
+    "name": "Papas fritas de bolsa",
+    "kcal": 536,
+    "protein": 7,
+    "carbs": 53,
+    "fat": 35,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "papas fritas de paquete",
+      "snack de papas"
+    ]
+  },
+  {
+    "name": "Pasas de uva",
+    "kcal": 299,
+    "protein": 3.1,
+    "carbs": 79,
+    "fat": 0.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "uvas pasas"
+    ]
+  },
+  {
+    "name": "Pascualina",
+    "kcal": 220,
+    "protein": 8,
+    "carbs": 17,
+    "fat": 13,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tarta de acelga",
+      "tarta pascualina"
+    ],
+    "note": "Chard and egg pie."
+  },
+  {
+    "name": "Pasta casera al huevo cocida",
+    "kcal": 130,
+    "protein": 5.28,
+    "carbs": 23.5,
+    "fat": 1.74,
+    "source": "USDA FoodData Central: Pasta, homemade, made with egg, cooked (FDC 168901)",
+    "verified": true
+  },
+  {
+    "name": "Pastafrola",
+    "kcal": 360,
+    "protein": 4,
+    "carbs": 60,
+    "fat": 12,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pasta frola",
+      "tarta de membrillo"
+    ]
+  },
+  {
+    "name": "Pastel de papa",
+    "kcal": 140,
+    "protein": 7,
+    "carbs": 14,
+    "fat": 6,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "Mashed potato over minced meat."
+  },
+  {
+    "name": "Pata muslo de pollo asado con piel",
+    "kcal": 232,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 15,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pata muslo",
+      "pata muslo al horno"
+    ],
+    "note": "Roasted, meat and skin."
+  },
+  {
+    "name": "Peceto cocido",
+    "kcal": 175,
+    "protein": 29,
+    "carbs": 0,
+    "fat": 6,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "peceto"
+    ],
+    "note": "Lean cut, boiled or baked."
+  },
+  {
+    "name": "Pechuga de pavo feteada",
+    "kcal": 106,
+    "protein": 14.8,
+    "carbs": 2.2,
+    "fat": 3.77,
+    "source": "USDA FoodData Central: Turkey breast, sliced, prepackaged (FDC 172941)",
+    "verified": true,
+    "aliases": [
+      "fiambre de pavo",
+      "pavita"
+    ]
+  },
+  {
+    "name": "Pechuga de pollo asada con piel",
+    "kcal": 197,
+    "protein": 29.8,
+    "carbs": 0.0,
+    "fat": 7.78,
+    "source": "USDA FoodData Central: Chicken, broilers or fryers, breast, meat and skin, cooked, roasted (FDC 171075)",
+    "verified": true
+  },
+  {
+    "name": "Pechuga de pollo cocida sin piel",
+    "kcal": 165,
+    "protein": 31.0,
+    "carbs": 0.0,
+    "fat": 3.57,
+    "source": "USDA FoodData Central: Chicken, broilers or fryers, breast, meat only, cooked, roasted (FDC 171477)",
+    "verified": true,
+    "aliases": [
+      "pechuga de pollo",
+      "pollo a la plancha",
+      "suprema de pollo sin rebozar"
+    ]
+  },
+  {
+    "name": "Pepino",
+    "kcal": 15.0,
+    "protein": 0.65,
+    "carbs": 3.63,
+    "fat": 0.11,
+    "source": "USDA FoodData Central: Cucumber, with peel, raw (FDC 168409)",
+    "verified": true,
+    "aliases": [
+      "pepino con cáscara"
+    ]
+  },
+  {
+    "name": "Pera",
+    "kcal": 57.0,
+    "protein": 0.36,
+    "carbs": 15.2,
+    "fat": 0.14,
+    "source": "USDA FoodData Central: Pears, raw (FDC 169118)",
+    "verified": true
+  },
+  {
+    "name": "Pierna de cerdo asada",
+    "kcal": 211,
+    "protein": 29.4,
+    "carbs": 0.0,
+    "fat": 9.44,
+    "source": "USDA FoodData Central: Pork, fresh, leg (ham), whole, separable lean only, cooked, roasted (FDC 168225)",
+    "verified": true,
+    "aliases": [
+      "pernil de cerdo asado"
+    ]
+  },
+  {
+    "name": "Pizza de muzzarella",
+    "kcal": 270,
+    "protein": 11,
+    "carbs": 30,
+    "fat": 11,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pizza",
+      "pizza de mozzarella",
+      "porción de pizza"
+    ],
+    "note": "Argentine style, thick crust; proxy for the whole slice."
+  },
+  {
+    "name": "Polenta cocida",
+    "kcal": 70,
+    "protein": 1.5,
+    "carbs": 15,
+    "fat": 0.4,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "Cooked with water."
+  },
+  {
+    "name": "Polenta cruda",
+    "kcal": 370,
+    "protein": 7.11,
+    "carbs": 79.4,
+    "fat": 1.75,
+    "source": "USDA FoodData Central: Cornmeal, degermed, enriched, white (FDC 168922)",
+    "verified": true,
+    "aliases": [
+      "harina de maíz",
+      "sémola de maíz"
+    ]
+  },
+  {
+    "name": "Pollo asado con piel",
+    "kcal": 239,
+    "protein": 27,
+    "carbs": 0,
+    "fat": 14,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pollo al horno",
+      "pollo a la parrilla"
+    ],
+    "note": "Roasted chicken, meat and skin."
+  },
+  {
+    "name": "Pomelo",
+    "kcal": 42,
+    "protein": 0.8,
+    "carbs": 10.7,
+    "fat": 0.1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Porotos alubia cocidos",
+    "kcal": 140,
+    "protein": 9.7,
+    "carbs": 25,
+    "fat": 0.6,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "alubias cocidas",
+      "porotos blancos cocidos"
+    ]
+  },
+  {
+    "name": "Porotos negros cocidos",
+    "kcal": 132,
+    "protein": 8.9,
+    "carbs": 23.7,
+    "fat": 0.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "frijoles negros cocidos"
+    ]
+  },
+  {
+    "name": "Provoleta a la parrilla",
+    "kcal": 350,
+    "protein": 25,
+    "carbs": 2,
+    "fat": 27,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "provoleta"
+    ],
+    "note": "Grilled provolone."
+  },
+  {
+    "name": "Puré de papa con leche y manteca",
+    "kcal": 113,
+    "protein": 1.86,
+    "carbs": 16.8,
+    "fat": 4.22,
+    "source": "USDA FoodData Central: Potatoes, mashed, home-prepared, whole milk and butter added (FDC 168555)",
+    "verified": true,
+    "aliases": [
+      "puré de papas",
+      "puré"
+    ]
+  },
+  {
+    "name": "Queso crema untable",
+    "kcal": 342,
+    "protein": 6,
+    "carbs": 4,
+    "fat": 34,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "queso crema",
+      "queso untable",
+      "philadelphia"
+    ]
+  },
+  {
+    "name": "Queso cremoso",
+    "kcal": 290,
+    "protein": 17,
+    "carbs": 2,
+    "fat": 24,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "cremoso"
+    ]
+  },
+  {
+    "name": "Queso muzzarella",
+    "kcal": 299,
+    "protein": 22.2,
+    "carbs": 2.4,
+    "fat": 22.1,
+    "source": "USDA FoodData Central: Cheese, mozzarella, whole milk (FDC 170845)",
+    "verified": true,
+    "aliases": [
+      "mozzarella",
+      "queso mozzarella",
+      "mozzarella de leche entera"
+    ]
+  },
+  {
+    "name": "Queso port salut",
+    "kcal": 310,
+    "protein": 22,
+    "carbs": 1,
+    "fat": 24,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "port salut",
+      "queso tipo port salut"
+    ]
+  },
+  {
+    "name": "Queso rallado",
+    "kcal": 400,
+    "protein": 36,
+    "carbs": 3,
+    "fat": 28,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "queso parmesano rallado",
+      "reggianito rallado",
+      "queso reggianito"
+    ]
+  },
+  {
+    "name": "Queso tybo",
+    "kcal": 330,
+    "protein": 25,
+    "carbs": 1,
+    "fat": 26,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tybo"
+    ]
+  },
+  {
+    "name": "Quinoa cocida",
+    "kcal": 120,
+    "protein": 4.4,
+    "carbs": 21.3,
+    "fat": 1.9,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "quinua cocida"
+    ]
+  },
+  {
+    "name": "Ravioles de carne cocidos",
+    "kcal": 200,
+    "protein": 9,
+    "carbs": 30,
+    "fat": 5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "sorrentinos",
+      "agnolotis"
+    ],
+    "note": "Boiled, no sauce."
+  },
+  {
+    "name": "Ravioles de verdura cocidos",
+    "kcal": 190,
+    "protein": 7,
+    "carbs": 32,
+    "fat": 3.5,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "ravioles de ricota",
+      "ravioles"
+    ],
+    "note": "Boiled, no sauce."
+  },
+  {
+    "name": "Remolacha cocida",
+    "kcal": 44.0,
+    "protein": 1.68,
+    "carbs": 9.96,
+    "fat": 0.18,
+    "source": "USDA FoodData Central: Beets, cooked, boiled, drained (FDC 169146)",
+    "verified": true,
+    "aliases": [
+      "remolacha hervida",
+      "betabel cocido"
+    ]
+  },
+  {
+    "name": "Repollo crudo",
+    "kcal": 25.0,
+    "protein": 1.28,
+    "carbs": 5.8,
+    "fat": 0.1,
+    "source": "USDA FoodData Central: Cabbage, raw (FDC 169975)",
+    "verified": true,
+    "aliases": [
+      "repollo",
+      "col blanca"
+    ]
+  },
+  {
+    "name": "Ricota",
+    "kcal": 150,
+    "protein": 7.54,
+    "carbs": 7.27,
+    "fat": 10.2,
+    "source": "USDA FoodData Central: Cheese, ricotta, whole milk (FDC 170851)",
+    "verified": true,
+    "aliases": [
+      "ricotta",
+      "queso ricota"
+    ]
+  },
+  {
+    "name": "Rúcula",
+    "kcal": 25,
+    "protein": 2.6,
+    "carbs": 3.7,
+    "fat": 0.7,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "rúcula cruda"
+    ]
+  },
+  {
+    "name": "Salame",
+    "kcal": 400,
+    "protein": 22,
+    "carbs": 2,
+    "fat": 34,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "salame tandilero",
+      "salamín",
+      "picada de salame"
+    ],
+    "note": "Dry cured."
+  },
+  {
+    "name": "Salchicha tipo Viena",
+    "kcal": 270,
+    "protein": 11,
+    "carbs": 3,
+    "fat": 24,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "salchicha",
+      "pancho sin pan"
+    ],
+    "note": "Boiled."
+  },
+  {
+    "name": "Salmón a la plancha",
+    "kcal": 206,
+    "protein": 22,
+    "carbs": 0,
+    "fat": 12,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "salmón",
+      "salmón rosado"
+    ],
+    "note": "Cooked."
+  },
+  {
+    "name": "Salsa de tomate",
+    "kcal": 45,
+    "protein": 1.5,
+    "carbs": 8,
+    "fat": 1,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "salsa de tomate casera",
+      "tuco",
+      "salsa fileto"
+    ]
+  },
+  {
+    "name": "Salsa golf",
+    "kcal": 394,
+    "protein": 1,
+    "carbs": 12,
+    "fat": 38,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Sandía",
+    "kcal": 30.0,
+    "protein": 0.61,
+    "carbs": 7.55,
+    "fat": 0.15,
+    "source": "USDA FoodData Central: Watermelon, raw (FDC 167765)",
+    "verified": true
+  },
+  {
+    "name": "Sardinas en lata",
+    "kcal": 208,
+    "protein": 25,
+    "carbs": 0,
+    "fat": 11.5,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "note": "Canned in oil, drained."
+  },
+  {
+    "name": "Semillas de chía",
+    "kcal": 486,
+    "protein": 17,
+    "carbs": 42,
+    "fat": 31,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "chía"
+    ]
+  },
+  {
+    "name": "Semillas de girasol",
+    "kcal": 584,
+    "protein": 20.8,
+    "carbs": 20.0,
+    "fat": 51.5,
+    "source": "USDA FoodData Central: Seeds, sunflower seed kernels, dried (FDC 170562)",
+    "verified": true,
+    "aliases": [
+      "pipas de girasol"
+    ]
+  },
+  {
+    "name": "Sopa de verduras",
+    "kcal": 30,
+    "protein": 1,
+    "carbs": 5,
+    "fat": 0.7,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "sopa"
+    ]
+  },
+  {
+    "name": "Sándwich de miga de jamón y queso",
+    "kcal": 260,
+    "protein": 11,
+    "carbs": 28,
+    "fat": 11,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "sándwich de miga",
+      "sanguchito de miga"
+    ],
+    "note": "Whole sandwich."
+  },
+  {
+    "name": "Sándwich de milanesa",
+    "kcal": 270,
+    "protein": 14,
+    "carbs": 25,
+    "fat": 12,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "sándwich de milanesa completo",
+      "sanguche de milanesa"
+    ],
+    "note": "Milanesa in a bread roll with lettuce and tomato."
+  },
+  {
+    "name": "Tarta de jamón y queso",
+    "kcal": 260,
+    "protein": 11,
+    "carbs": 20,
+    "fat": 15,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "note": "Pastry shell."
+  },
+  {
+    "name": "Tarta de verdura y queso",
+    "kcal": 200,
+    "protein": 8,
+    "carbs": 15,
+    "fat": 12,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tarta de zapallitos",
+      "tarta de verdura"
+    ],
+    "note": "Pastry shell."
+  },
+  {
+    "name": "Tofu",
+    "kcal": 76,
+    "protein": 8,
+    "carbs": 1.9,
+    "fat": 4.8,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false
+  },
+  {
+    "name": "Tomate",
+    "kcal": 18,
+    "protein": 0.9,
+    "carbs": 3.9,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tomate redondo",
+      "tomate perita"
+    ],
+    "note": "Raw."
+  },
+  {
+    "name": "Tortilla de maíz",
+    "kcal": 218,
+    "protein": 5.7,
+    "carbs": 44.6,
+    "fat": 2.85,
+    "source": "USDA FoodData Central: Tortillas, ready-to-bake or -fry, corn (FDC 175036)",
+    "verified": true
+  },
+  {
+    "name": "Tortilla de papas",
+    "kcal": 150,
+    "protein": 6,
+    "carbs": 14,
+    "fat": 8,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tortilla de patatas",
+      "tortilla española"
+    ]
+  },
+  {
+    "name": "Tortilla de trigo",
+    "kcal": 310,
+    "protein": 8,
+    "carbs": 51,
+    "fat": 8,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "wrap",
+      "tortilla de harina",
+      "fajita"
+    ]
+  },
+  {
+    "name": "Tostada de pan",
+    "kcal": 313,
+    "protein": 9,
+    "carbs": 56,
+    "fat": 4,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "pan tostado"
+    ],
+    "note": "Toasted white bread."
+  },
+  {
+    "name": "Tostado de jamón y queso",
+    "kcal": 290,
+    "protein": 14,
+    "carbs": 26,
+    "fat": 14,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "tostado",
+      "sándwich tostado"
+    ],
+    "note": "Whole sandwich."
+  },
+  {
+    "name": "Uvas",
+    "kcal": 69,
+    "protein": 0.7,
+    "carbs": 18,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "uva"
+    ]
+  },
+  {
+    "name": "Vacío cocido",
+    "kcal": 280,
+    "protein": 27,
+    "carbs": 0,
+    "fat": 19,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "vacío a la parrilla",
+      "vacio"
+    ],
+    "note": "Grilled."
+  },
+  {
+    "name": "Yogur de vainilla descremado",
+    "kcal": 78.0,
+    "protein": 2.94,
+    "carbs": 17.0,
+    "fat": 0.0,
+    "source": "USDA FoodData Central: Yogurt, vanilla, non-fat (FDC 170906)",
+    "verified": true,
+    "aliases": [
+      "yogur vainilla"
+    ]
+  },
+  {
+    "name": "Yogur natural descremado",
+    "kcal": 56.0,
+    "protein": 5.73,
+    "carbs": 7.68,
+    "fat": 0.18,
+    "source": "USDA FoodData Central: Yogurt, plain, skim milk (FDC 170887)",
+    "verified": true,
+    "aliases": [
+      "yogur descremado"
+    ]
+  },
+  {
+    "name": "Yogur natural entero",
+    "kcal": 61.0,
+    "protein": 3.47,
+    "carbs": 4.66,
+    "fat": 3.25,
+    "source": "USDA FoodData Central: Yogurt, plain, whole milk (FDC 171284)",
+    "verified": true,
+    "aliases": [
+      "yogur natural"
+    ]
+  },
+  {
+    "name": "Zanahoria cocida",
+    "kcal": 35,
+    "protein": 0.8,
+    "carbs": 8.2,
+    "fat": 0.2,
+    "source": "USDA FoodData Central (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "zanahoria hervida"
+    ]
+  },
+  {
+    "name": "Zanahoria cruda",
+    "kcal": 41.0,
+    "protein": 0.93,
+    "carbs": 9.58,
+    "fat": 0.24,
+    "source": "USDA FoodData Central: Carrots, raw (FDC 170393)",
+    "verified": true,
+    "aliases": [
+      "zanahoria"
+    ]
+  },
+  {
+    "name": "Zapallito cocido",
+    "kcal": 15.0,
+    "protein": 1.14,
+    "carbs": 2.69,
+    "fat": 0.36,
+    "source": "USDA FoodData Central: Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt (FDC 169292)",
+    "verified": true,
+    "aliases": [
+      "zucchini cocido",
+      "calabacín cocido"
+    ]
+  },
+  {
+    "name": "Zapallito crudo",
+    "kcal": 17.0,
+    "protein": 1.21,
+    "carbs": 3.11,
+    "fat": 0.32,
+    "source": "USDA FoodData Central: Squash, summer, zucchini, includes skin, raw (FDC 169291)",
+    "verified": true,
+    "aliases": [
+      "zucchini crudo",
+      "calabacín crudo"
+    ]
+  },
+  {
+    "name": "Zapallo anco cocido",
+    "kcal": 40.0,
+    "protein": 0.9,
+    "carbs": 10.5,
+    "fat": 0.09,
+    "source": "USDA FoodData Central: Squash, winter, butternut, cooked, baked, without salt (FDC 169296)",
+    "verified": true,
+    "aliases": [
+      "zapallo cocido",
+      "calabaza cocida",
+      "zapallo al horno"
+    ]
+  },
+  {
+    "name": "Zapallo crudo",
+    "kcal": 26.0,
+    "protein": 1.0,
+    "carbs": 6.5,
+    "fat": 0.1,
+    "source": "USDA FoodData Central: Pumpkin, raw (FDC 168448)",
+    "verified": true,
+    "aliases": [
+      "calabaza cruda"
+    ]
+  },
+  {
+    "name": "Ñoquis de papa cocidos",
+    "kcal": 130,
+    "protein": 3.5,
+    "carbs": 27,
+    "fat": 0.6,
+    "source": "ARGENFOODS (unchecked approximation)",
+    "verified": false,
+    "aliases": [
+      "ñoquis",
+      "gnocchi"
+    ],
+    "note": "Boiled, no sauce."
+  }
+]
