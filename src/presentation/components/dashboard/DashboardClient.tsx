@@ -15,6 +15,7 @@ import { startOfWeek } from "date-fns";
 import WeekCalendar from "./WeekCalendar";
 import RoutineSummary from "./RoutineSummary";
 import ActiveDeckLink from "./ActiveDeckLink";
+import MealsCard from "./MealsCard";
 import DashboardSkeleton, { ExerciseListSkeleton } from "./DashboardSkeleton";
 import { getLocalRepositories } from "@/infrastructure/local/localRepositories";
 import { hasRoutines, isDayLocked, loadDayData, loadStagnantExercises } from "@/infrastructure/local/queries";
@@ -220,6 +221,8 @@ export default function DashboardClient() {
                 onSelectDate={handleSelectDate}
                 onChangeWeek={handleChangeWeek}
             />
+
+            <MealsCard />
 
             {/* Daily motivational quote */}
             <div className="mx-4 rounded-xl border border-surface-border bg-surface-raised px-4 py-3">

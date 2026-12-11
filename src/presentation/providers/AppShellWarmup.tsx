@@ -8,7 +8,7 @@
 
 import { useEffect } from "react";
 
-const ROUTES = ["/dashboard", "/workout", "/onboarding", "/history", "/routine", "/profile", "/leaderboard"];
+const ROUTES = ["/dashboard", "/workout", "/onboarding", "/history", "/routine", "/profile", "/leaderboard", "/meals"];
 
 async function warmRoute(path: string) {
     // The service worker stores both flavours: HTML (hard load) and RSC

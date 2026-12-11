@@ -27,6 +27,7 @@ import {
     UserCircle,
     Envelope,
     Trophy,
+    ForkKnife,
 } from "@phosphor-icons/react";
 
 const MENU_ITEM =
@@ -143,6 +144,16 @@ export default function UserProfile() {
                         className={MENU_ITEM}
                     >
                         <Trophy size={20} weight="bold" /> Tabla del gym
+                    </button>
+
+                    {/* Meals */}
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => router.push("/meals")}
+                        className={MENU_ITEM}
+                    >
+                        <ForkKnife size={20} weight="bold" /> Comidas
                     </button>
 
                     {/* Routine editor */}
