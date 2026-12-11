@@ -32,7 +32,7 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - [x] T3 Nutrition table JSON (~150-250 foods incl. Argentine foods) with per-100 g kcal/protein/carbs/fat and a source per row; rows that could not be checked against a source are marked. Schema validated by a test. Route: same writer.
 - [x] T4 Migration `0009_meals.sql`: `meal_entries` table with RLS, analysis-use table, `reserve/consume/release_meal_analysis` SECURITY DEFINER functions (atomic, 7/day, Buenos Aires day, anonymous rejected, stale reservations expire), mapper in `src/core/mappers`, README migrations row. Route: same writer.
 ### Stage 2: API and quota (later branch)
-- [ ] T5 Route Handler `POST /api/meals/analyze`: auth, reserve use, Gemini call with 2/4/8 s retry and model fallback, release on failure, typed errors.
+- [x] T5 Route Handler `POST /api/meals/analyze`: auth, reserve use, Gemini call with 2/4/8 s retry and model fallback, release on failure, typed errors.
 - [ ] T6 Verify model ids with `GET /v1beta/models`; key absent from the client bundle.
 ### Stage 3: UI (later branch)
 - [ ] T7 `/meals` screen: capture and downscale, fat question, review and edit, save, daily total, remaining uses, reuse, first-use privacy notice, manual entry.
@@ -56,6 +56,11 @@ Model testing (15 weighed Nutrition5k dishes, Gemini Flash Lite): asking for cal
 - 2026-12-11: owner connected the Supabase MCP (local stdio server, personal access token) and approved applying migrations. Production had 0001-0006 and 0008 but NOT 0007 (`day_overrides` missing, so swapped-day writes were waiting in device outboxes). Applied `0007_day_overrides` and then `0009_meals` with `apply_migration` (both success).
 - Verification in production: all policies present on `day_overrides`, `meal_entries`, `meal_analysis_uses`; `meal_analysis_uses` grants only SELECT to authenticated; the four meal functions are SECURITY DEFINER, executable by authenticated and not by anon. Quota test in a transaction rolled back by a final RAISE, as a real non-anonymous user: remaining 7 -> 0 after 7 reserves, 8th `P0001 daily_limit_reached`, release true then false (idempotent), remaining 1 after release, reserve again ok, consume true, direct INSERT rejected `42501`, anonymous JWT rejected `42501 anonymous_not_allowed`. Row counts afterwards: 0 uses, 0 meals, 0 overrides.
 - Security advisors after the change: the meal functions show the expected "signed-in users can execute SECURITY DEFINER" warning. Pre-existing findings, not from this feature: `get_shared_routine` and `keep_alive` executable by anon, `update_updated_at_column` with a mutable search_path, `heartbeat` with RLS and no policy, leaked password protection off.
+- 2026-12-11: Stage 2 on branch `feat/meal-analysis-api`, stacked on `feat/meal-logging-core`. T5 by one sonnet writer. Core use case `src/core/nutrition/analyze-meal.ts` with `AnalysisQuota` and `VisionModel` ports: RED `Cannot find module '../analyze-meal'`, GREEN 23/23. Infrastructure `src/infrastructure/meals/` (Gemini adapter with injected fetch/sleep/clock, Supabase quota RPC adapter, config, form validation and status map): 38 tests across 4 suites, written after the code (strict TDD applies to `src/core`). Route `POST /api/meals/analyze` (`runtime = "nodejs"`, `maxDuration = 60`, adapter deadline 50 s). `/api/` already passes the proxy untouched (tests added); Serwist only caches GET on `/api/`.
+- Writer decisions to confirm: an unexpected `reserve` failure (DB outage) answers `analysis_failed` without calling the model; Gemini 500/502 are `error` with no retry or fallback (only 429/503/529 retry); a 404 on the primary model id tries the fallback.
+- Checks (parent): `npm run typecheck` clean, `npm run lint` clean, `npm test` 85 suites / 1042 tests passed, `npm run build` succeeded with `ƒ /api/meals/analyze`. `GEMINI_API_KEY` and `generativelanguage` found in neither `.next/static` nor `public/`. Commits a886bd8 `feat(nutrition): add analyze meal use case`, 5ef75ed `feat(api): add photo meal analysis endpoint`.
+- Owner chose to keep the Supabase MCP: project-scoped `.mcp.json` that reads `SUPABASE_ACCESS_TOKEN` from a Windows user environment variable (no secret in the repo). Commit 76da7ec `chore(mcp): ...`.
+- Open: `.env.example` is denied to agents by permission rules; owner adds `GEMINI_API_KEY=`, `GEMINI_MODEL_PRIMARY=gemini-3.5-flash-lite`, `GEMINI_MODEL_FALLBACK=gemini-3.1-flash-lite`. `maxDuration` unverified against current Vercel docs. RPC adapter only tested with a fake client; no real end-to-end request yet. T6 needs `.env.local` with the Gemini key.
 
 ## Token usage
 Summed from the session transcript and its subagent transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `<session>/subagents/*.jsonl`), one count per API response. Input is split as the API reports it: uncached input, cache writes and cache reads; their sum is the full input.
@@ -64,6 +69,8 @@ Summed from the session transcript and its subagent transcripts (`~/.claude/proj
 |---|---|---|---|---|---|---|
 | Exploration and planning | until 2026-12-11T18:25:02Z | 36 | 86,490 | 1,927,709 | 14,654 | none |
 | Stage 1 (T1-T4) | 18:25:02Z to 18:43:17Z | 72 | 202,675 | 4,695,378 | 79,151 | sonnet writer: 56 / 185,267 / 3,607,098 / 71,127 |
+| Supabase MCP setup and migrations 0007/0009 | 18:43:17Z to 19:23:32Z | 72 | 63,053 | 6,273,701 | 24,069 | none |
+| Stage 2 (T5) | 19:23:32Z to 19:31:25Z | 68 | 149,268 | 4,783,847 | 45,017 | sonnet writer: 46 / 133,892 / 2,335,817 / 34,016 |
 
 ## Next step
-Migrations 0007 and 0009 are applied in production. Owner: decide how to verify the 154 unchecked nutrition rows (free FDC key or bulk dataset; ARGENFOODS for Argentine dishes). Then Stage 2 (T5, T6), which needs `GEMINI_API_KEY` in `.env.local`.
+T6: with `.env.local` in place, list models with `GET /v1beta/models` (print names only), set the confirmed ids, and run one real request against `/api/meals/analyze` in `npm run dev`. Owner decisions pending: the 154 unchecked nutrition rows; the writer decisions above. Then Stage 3 (UI).
