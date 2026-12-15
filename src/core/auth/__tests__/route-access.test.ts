@@ -20,6 +20,7 @@ describe("classifyRoute", () => {
         ["/", "root"],
         ["/~offline", "public"],
         ["/auth/callback", "public"],
+        ["/api/meals/analyze", "public"],
         ["/dashboards", "public"],
     ])("%s is %s", (pathname, expected) => {
         expect(classifyRoute(pathname)).toBe(expected);
@@ -50,5 +51,10 @@ describe("decideRedirect", () => {
         expect(decideRedirect("/login", false)).toBeNull();
         expect(decideRedirect("/~offline", false)).toBeNull();
         expect(decideRedirect("/auth/callback", false)).toBeNull();
+    });
+
+    it("never redirects API routes: they answer 401 JSON themselves", () => {
+        expect(decideRedirect("/api/meals/analyze", false)).toBeNull();
+        expect(decideRedirect("/api/meals/analyze", true)).toBeNull();
     });
 });

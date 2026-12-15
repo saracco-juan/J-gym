@@ -120,6 +120,34 @@ Two actions in the profile menu, both behind a confirmation sheet:
 - **Reiniciar datos** keeps the account, the name and the color. It deletes the routine, the workouts, the custom exercises, the swapped days and the unfinished session on the device and sends the matching deletes to the server right away, so it needs a connection. A fresh empty stats snapshot is published so the leaderboard stops showing the old numbers. It is blocked while a workout is in progress. Other devices drop their copy on their next refresh.
 - **Eliminar cuenta** needs a connection and the word `ELIMINAR` typed. It calls the `delete_own_account()` RPC (migration `0006`), which deletes the row in `auth.users`; every user table references it with `ON DELETE CASCADE`, so routines, workouts, custom exercises, profile and stats go with it, and Supabase removes the sessions and refresh tokens. If the call fails nothing is deleted locally. On success the device is wiped (data, outbox, profile, stats cache) and the app returns to `/login`. A JWT already issued stays valid until it expires, but a deleted user has no rows left for it to reach. Deleting a user that owns Storage objects is refused by Supabase; the app stores none.
 
+## Photo meal analysis API
+
+`POST /api/meals/analyze` (multipart: `image` JPEG/PNG/WebP up to 2 MB, optional `description`, `fat` one of `none | drizzle | tbsp | tbsp2plus`) estimates the ingredients of a meal photo with Gemini and computes calories from the nutrition table in `src/core/nutrition/data`. Only signed-in email users can call it.
+
+Server-only environment variables (never `NEXT_PUBLIC_`; set them in `.env.local` and in Vercel):
+
+| Variable | Default |
+|---|---|
+| `GEMINI_API_KEY` | none: without it the route answers `service_not_configured` |
+| `GEMINI_MODEL_PRIMARY` | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL_FALLBACK` | `gemini-3.1-flash-lite` |
+
+The default model ids (`gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite`) were confirmed with `GET /v1beta/models` on 2026-12-11; each has its own free-tier daily quota. Overloaded answers (429, 503, 529) are retried after 2, 4 and 8 s, then the fallback model gets the same treatment, all inside a 50 s budget.
+
+Success is `200 { ok: true, name, lines, totals, model, remaining? }`. Failures are `{ ok: false, error, remaining? }`:
+
+| `error` | HTTP |
+|---|---|
+| `invalid_input` (with `field`) | 400 |
+| `unauthenticated` | 401 |
+| `anonymous_not_allowed` | 403 |
+| `daily_limit_reached` | 429 |
+| `analysis_failed` | 502 |
+| `models_unavailable` | 503 |
+| `service_not_configured` | 500 |
+
+The limit of 7 analyses per user per Buenos Aires day lives in Postgres (migration `0009`): the route reserves a use before calling Gemini, consumes it on success and releases it on any failure, so failed calls cost nothing.
+
 ## Scripts
 
 | Script | What it does |
