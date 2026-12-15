@@ -9,6 +9,7 @@ const config: Config = {
         "<rootDir>/src/infrastructure/auth",
         "<rootDir>/src/infrastructure/leaderboard",
         "<rootDir>/src/infrastructure/local",
+        "<rootDir>/src/infrastructure/meals",
         "<rootDir>/src/infrastructure/stats",
         "<rootDir>/src/infrastructure/sync",
     ],
