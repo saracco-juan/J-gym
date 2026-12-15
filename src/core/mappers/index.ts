@@ -27,3 +27,11 @@ export {
 export type { RoutineSettingsRow, RoutineSettingsWithUser } from "./routine-settings-mapper";
 export { sharedRoutineFromJson } from "./shared-routine-mapper";
 export type { SharedRoutine } from "./shared-routine-mapper";
+export { mealEntryFromRow, mealEntryToRow } from "./meal-entry-mapper";
+export type {
+    MealEntry,
+    MealEntryRow,
+    MealEntryWithUser,
+    MealIngredientRow,
+    MealSource,
+} from "./meal-entry-mapper";
