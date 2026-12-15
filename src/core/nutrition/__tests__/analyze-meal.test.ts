@@ -10,6 +10,7 @@ import type {
 } from "../analyze-meal";
 import { buildAnalysisPrompt } from "../prompt";
 import { TEST_TABLE } from "../__fixtures__/test-table";
+import type { NutritionEntry } from "../types";
 
 const RESERVATION_ID = "res-1";
 
@@ -243,5 +244,68 @@ describe("analyzeMeal failures after reserving", () => {
         const h = harness({ model: { ok: false, kind: "unavailable" }, remaining: 6 });
         const result = await run(h);
         expect(result).toEqual({ ok: false, error: "models_unavailable", remaining: 6 });
+    });
+});
+
+describe("analyzeMeal cooking fats", () => {
+    // The user reports cooking fat with the fat question, so fats the model lists
+    // would be counted twice (seen with a real photo: model oil 5 g + answer 5 g).
+    const FAT_TABLE: readonly NutritionEntry[] = [
+        ...TEST_TABLE.map((entry) => (entry.name === "Aceite vegetal" ? { ...entry, cookingFat: true } : entry)),
+        { name: "Aceite de girasol", kcal: 884, protein: 0, carbs: 0, fat: 100, source: "test", verified: true, cookingFat: true },
+        { name: "Manteca", kcal: 717, protein: 0.9, carbs: 0.1, fat: 81, source: "test", aliases: ["mantequilla"], verified: true, cookingFat: true },
+    ];
+
+    const bodyWith = (extra: Array<{ name: string; grams: number }>) =>
+        geminiBody({
+            name: "Pollo con arroz",
+            ingredients: [{ name: "Arroz blanco cocido", grams: 150 }, ...extra],
+        });
+
+    const runWith = (h: Harness, fat: AnalyzeMealInput["fat"]) =>
+        analyzeMeal({ ...INPUT, fat }, { quota: h.quota, model: h.model, table: FAT_TABLE, logger: h.logger });
+
+    it("drops cooking fats listed by the model and keeps the user's fat line", async () => {
+        const h = harness({ model: { ok: true, body: bodyWith([{ name: "Aceite de girasol", grams: 5 }]), model: "m" } });
+        const result = await runWith(h, "drizzle");
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        expect(result.lines.map((line) => line.name)).toEqual(["Arroz blanco cocido", "Aceite vegetal"]);
+        expect(result.lines.find((line) => line.name === "Aceite vegetal")?.grams).toBe(5);
+    });
+
+    it("drops a cooking fat matched through an alias", async () => {
+        const h = harness({ model: { ok: true, body: bodyWith([{ name: "MANTEQUILLA", grams: 10 }]), model: "m" } });
+        const result = await runWith(h, "none");
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        expect(result.lines.map((line) => line.name)).toEqual(["Arroz blanco cocido"]);
+    });
+
+    it("logs how many fat lines it dropped", async () => {
+        const h = harness({
+            model: {
+                ok: true,
+                body: bodyWith([
+                    { name: "Aceite de girasol", grams: 5 },
+                    { name: "Manteca", grams: 10 },
+                ]),
+                model: "m",
+            },
+        });
+        await runWith(h, "tbsp");
+        expect(h.logger.warn).toHaveBeenCalledWith("dropped_cooking_fat", { count: 2, model: "m" });
+    });
+
+    it("fails and releases the use when only cooking fats were found and the user reported none", async () => {
+        const body = geminiBody({ name: "Aceite", ingredients: [{ name: "Aceite de girasol", grams: 14 }] });
+        const h = harness({ model: { ok: true, body, model: "m" } });
+        const result = await runWith(h, "none");
+
+        expect(result).toMatchObject({ ok: false, error: "analysis_failed" });
+        expect(h.quota.release).toHaveBeenCalledTimes(1);
+        expect(h.quota.consume).not.toHaveBeenCalled();
     });
 });

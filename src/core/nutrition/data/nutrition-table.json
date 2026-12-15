@@ -10,6 +10,7 @@
   },
   {
     "name": "Aceite de girasol",
+    "cookingFat": true,
     "kcal": 884,
     "protein": 0.0,
     "carbs": 0.0,
@@ -19,6 +20,7 @@
   },
   {
     "name": "Aceite de oliva",
+    "cookingFat": true,
     "kcal": 884,
     "protein": 0.0,
     "carbs": 0.0,
@@ -28,6 +30,7 @@
   },
   {
     "name": "Aceite vegetal",
+    "cookingFat": true,
     "kcal": 884,
     "protein": 0.0,
     "carbs": 0.0,
@@ -1444,6 +1447,7 @@
   },
   {
     "name": "Manteca",
+    "cookingFat": true,
     "kcal": 717,
     "protein": 0.85,
     "carbs": 0.06,
@@ -1482,6 +1486,7 @@
   },
   {
     "name": "Margarina",
+    "cookingFat": true,
     "kcal": 717,
     "protein": 0.2,
     "carbs": 0.7,

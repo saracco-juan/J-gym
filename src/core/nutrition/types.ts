@@ -17,6 +17,12 @@ export interface NutritionEntry {
     verified: boolean;
     /** Assumptions behind the row (serving, cooking method, unit). */
     note?: string;
+    /**
+     * Fat added while cooking (oil, butter, margarine). The user reports it with
+     * the fat question, so the same food listed by the model is dropped to avoid
+     * counting it twice. Dishes that already include fat are not flagged.
+     */
+    cookingFat?: boolean;
 }
 
 /** An ingredient as the model reports it, before matching to the table. */
