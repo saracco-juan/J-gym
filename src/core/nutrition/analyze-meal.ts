@@ -128,9 +128,16 @@ export async function analyzeMeal(input: AnalyzeMealInput, deps: AnalyzeMealDeps
         return fail("analysis_failed");
     }
 
-    const ingredients = matchIngredients(parsed.value.ingredients, table);
+    // Cooking fat comes only from the user's answer: the photo cannot show it.
+    const cookingFats = new Set(table.filter((entry) => entry.cookingFat).map((entry) => entry.name));
+    const matched = matchIngredients(parsed.value.ingredients, table);
+    const ingredients = matched.filter((line) => !(line.matched && cookingFats.has(line.name)));
+    const dropped = matched.length - ingredients.length;
+    if (dropped > 0) logger?.warn("dropped_cooking_fat", { count: dropped, model: modelResult.model });
+
     const fatLine = fatAnswerToIngredient(input.fat);
     if (fatLine) ingredients.push(fatLine);
+    if (ingredients.length === 0) return fail("analysis_failed");
     const calculation = calculateMeal(ingredients, table);
 
     try {
